@@ -9,7 +9,7 @@ Everything needed to run the MNIST study: the code, its tests and the written pr
 | [`docs/`](docs/README.md) | Protocols written before the runs, results, explanations, and `DEVIATIONS.md` (every change to a written rule) |
 | [`shellscripts/`](shellscripts/README.md) | `run_pipeline.sh`: runs the whole MNIST pipeline (`component/pipeline/run_all.py`) from any folder |
 
-The results of the code are written to `outputs/v1_mnist/`, in the same phase and step folders.
+The results of the code are written to `outputs/v1_mnist/<model>/` (`lenet5`), in the same phase and step folders.
 
 ## The four phases
 

@@ -13,7 +13,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import yaml
+
+from src.v1_mnist.component.utils.config_files import read_yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 CONFIGS = REPO_ROOT / "src" / "v1_fashion_mnist" / "component" / "configs"
@@ -30,8 +31,8 @@ HALVINGS = {"r2": 1, "r3": 2}
 
 
 def _load(folder: Path, name: str) -> dict[str, Any]:
-    """Read one YAML config file."""
-    return yaml.safe_load((folder / name).read_text(encoding="utf-8"))
+    """Read one YAML config file, with the model folder in its output paths."""
+    return read_yaml(folder / name)
 
 
 def _summaries() -> list[Path]:

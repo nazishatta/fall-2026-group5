@@ -36,9 +36,9 @@ names its results folder; a new or re-tuned run always gets a new `run_id`. The
 
 ## Which code wrote each result
 
-`outputs/v1_mnist/p3_novelty_detection/run_manifest.csv` lists every Phase 3 run folder
+`outputs/v1_mnist/lenet5/p3_novelty_detection/run_manifest.csv` lists every Phase 3 run folder
 with the step, script and config that wrote it, how that link was checked, and the docs
-and report items that use it. The tables in `outputs/v1_mnist/p3_novelty_detection/README.md`
+and report items that use it. The tables in `outputs/v1_mnist/lenet5/p3_novelty_detection/README.md`
 show the same rows. `src/v1_mnist/tests/test_repository_rules.py`
 fails if a folder has no row, if a listed script or config is missing, or if a result's
 recorded config SHA-256 no longer matches its config.
@@ -57,7 +57,7 @@ from the saved tables of the `svhn_som_overlay` run in the row below; no value c
 other four figures, is no longer in the working tree and stays in the git history; the table keeps
 the source run of every figure it used. The framework diagram and the GWU logo are not run outputs.
 
-| Earlier report figure (`fig/...`) | Source run folder (`outputs/v1_mnist/p3_novelty_detection/...`) |
+| Earlier report figure (`fig/...`) | Source run folder (`outputs/v1_mnist/lenet5/p3_novelty_detection/...`) |
 |---|---|
 | `qe_novelty_detection/qe_score_distribution.pdf` | `qe_novelty_detection/qe_training_calibrated_v2/pdf/` |
 | `u_matrix_analysis/u_matrix_novelty_som_grid.pdf` | `u_matrix_analysis/mnist_umatrix_hex_grid_s42_v2/pdf/` |

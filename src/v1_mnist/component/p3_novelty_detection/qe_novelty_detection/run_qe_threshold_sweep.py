@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.ood_metrics import (
     ood_metrics,
@@ -24,6 +23,7 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.qe_thresho
     permutation_auroc_null,
     threshold_sweep,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import get_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -43,7 +43,7 @@ def repo_path(value: str) -> Path:
 
 def read_config(config_path: Path) -> dict[str, Any]:
     """Load the config and reject unsafe run IDs or percentile lists."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     run_id = config.get("run_id")
     check_run_id(run_id)
     percentiles = check_percentiles(config["percentiles"])

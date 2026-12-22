@@ -2,7 +2,7 @@
 
 Checks whether the SOM still detects SVHN images after the CNN has been retrained in Phase 4. For every retrained network (5 seeds per arm) it scores SVHN against MNIST validation with QE and the other detectors, and compares the retrained arms with standard training. Result: the SOM still detects SVHN, but no better than before.
 
-Runner: `pipeline/p4_guided_retraining/run_novelty_after_retraining.py`. Config: `configs/novelty_after_retraining.yaml`. Protocol: `docs/p4_guided_retraining/novelty_after_retraining/NOVELTY_AFTER_RETRAINING_PROTOCOL.md`. Results: `outputs/v1_mnist/p4_guided_retraining/novelty_after_retraining/`.
+Runner: `pipeline/p4_guided_retraining/run_novelty_after_retraining.py`. Config: `configs/novelty_after_retraining.yaml`. Protocol: `docs/p4_guided_retraining/novelty_after_retraining/NOVELTY_AFTER_RETRAINING_PROTOCOL.md`. Results: `outputs/v1_mnist/lenet5/p4_guided_retraining/novelty_after_retraining/`.
 
 ## Files
 

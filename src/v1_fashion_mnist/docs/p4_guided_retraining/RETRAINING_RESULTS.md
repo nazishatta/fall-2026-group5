@@ -24,7 +24,7 @@ more neurons on the less pure Fashion-MNIST map. The test split has 422 hotspot 
 | `curriculum_random` | 0.1085 | 0.4209 | | |
 
 Sources: `test_results.json` of `targeted_augmentation/augmentation_comparison_som_15x15_nb11_ep250_s42_r3/`
-and `hard_example_mining/curriculum_comparison_som_15x15_nb11_ep250_s42/` (under `outputs/v1_fashion_mnist/p4_guided_retraining/`);
+and `hard_example_mining/curriculum_comparison_som_15x15_nb11_ep250_s42/` (under `outputs/v1_fashion_mnist/lenet5/p4_guided_retraining/`);
 all other arms and comparisons are in the same files.
 
 ## 2. Success statements (protocol section 2, MNIST protocol section 5)

@@ -9,6 +9,7 @@ import pytest
 import yaml
 
 from src.v1_mnist.component.utils.config import load_config
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.dataset_info import dataset_info
 from src.v1_mnist.component.utils.image_datasets import DatasetSpec, dataset_spec
 
@@ -48,18 +49,18 @@ def test_every_config_loads_with_the_fashion_mnist_dataset(path: Path) -> None:
 @pytest.mark.parametrize("path", CONFIGS, ids=lambda p: p.name)
 def test_no_result_goes_to_the_mnist_folders(path: Path) -> None:
     """Check that no result goes to the MNIST folders."""
-    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    raw = read_yaml(path)
     for text in _strings(raw):
         assert "outputs/v1_mnist" not in text, text
         assert "src/v1_mnist/component/configs" not in text, text
         if "outputs/" in text:
-            assert "outputs/v1_fashion_mnist" in text, text
+            assert "outputs/v1_fashion_mnist/lenet5/" in text, text
 
 
 def test_loaded_paths_point_at_the_fashion_mnist_results() -> None:
     """Check loaded paths point at the Fashion-MNIST results."""
     config = load_config(str(CONFIG_DIR / "cnn_baseline.yaml"))
-    assert "outputs/v1_fashion_mnist/p1_model_training_baseline" in Path(config.paths.output_dir).as_posix()
+    assert "outputs/v1_fashion_mnist/lenet5/p1_model_training_baseline" in Path(config.paths.output_dir).as_posix()
 
 
 def test_ten_named_classes_for_figure_titles() -> None:

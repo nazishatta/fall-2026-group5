@@ -162,7 +162,7 @@ Every new scientific run must use a unique run_id.
 
 Artifacts are isolated under:
 
-`outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/`
+`outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/`
 
 with run-specific:
 

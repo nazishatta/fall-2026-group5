@@ -2,7 +2,7 @@
 
 Builds one self-contained HTML page that shows the official SOM: the map, which digits each neuron holds, where the mistakes are, and sample images. It covers Phase 2 (SOM training, cluster analysis and error pattern analysis) in one place.
 
-Runner: `pipeline/p2_som_training_visualization/run_interactive_report.py`. Result: `outputs/v1_mnist/p2_som_training_visualization/interactive_report/interactive_report.html` (a copy of each dataset's report is in `demo/interactive_plots/v1_mnist/` and `demo/interactive_plots/v1_fashion_mnist/`).
+Runner: `pipeline/p2_som_training_visualization/run_interactive_report.py`. Result: `outputs/v1_mnist/lenet5/p2_som_training_visualization/interactive_report/interactive_report.html` (a copy of each dataset's report is in `demo/interactive_plots/v1_mnist/` and `demo/interactive_plots/v1_fashion_mnist/`).
 
 ## Folders
 

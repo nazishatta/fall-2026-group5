@@ -2,7 +2,7 @@
 
 Proposal step: Error Pattern Analysis. Shows where on the SOM the CNN's mistakes fall: the error rate of every neuron, the error hotspots (one rule, in `utils/hotspots.py`), the most common digit confusions and the images in the hotspots. `error_pattern_robustness*.py` repeat the analysis on the 10x10 and 20x20 maps and apply the criteria fixed beforehand. `baselines/` compares the SOM's error cells with simpler ways of finding mistakes (see its README).
 
-Runners: `pipeline/p2_som_training_visualization/run_error_pattern_analysis.py`, `run_error_pattern_baselines.py`, `run_error_detector_budget.py`. Results: `outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/`.
+Runners: `pipeline/p2_som_training_visualization/run_error_pattern_analysis.py`, `run_error_pattern_baselines.py`, `run_error_detector_budget.py`. Results: `outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/`.
 
 ## Folders
 

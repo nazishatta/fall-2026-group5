@@ -1,6 +1,6 @@
 # Fashion-MNIST settings
 
-YAML settings for every Fashion-MNIST step. The config loader merges `base.yaml` from this folder into each config, so every result goes under `outputs/v1_fashion_mnist/`.
+YAML settings for every Fashion-MNIST step. The config loader merges `base.yaml` from this folder into each config, so every result goes under `outputs/v1_fashion_mnist/lenet5/` (`lenet5` is `model.short_name` in `base.yaml`). Paths in the configs are written without the model folder; [the MNIST configs README](../../../v1_mnist/component/configs/README.md) explains why.
 
 ## Phases 1 and 2
 

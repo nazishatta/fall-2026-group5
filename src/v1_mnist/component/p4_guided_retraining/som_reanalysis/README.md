@@ -17,4 +17,4 @@ Arms re-analysed (`configs/som_reanalysis.yaml`): `standard`, `augmented_som`, `
 | `reanalysis_figures.py` | PDF figures (measures by arm, purity maps, CKA matrix) |
 
 Runner: `pipeline/p4_guided_retraining/run_som_reanalysis.py --stage embeddings|train_som|analyze`.
-Output: `outputs/v1_mnist/p4_guided_retraining/som_reanalysis/som_reanalysis_<SOM run ID>[_<revision>]/`. Tests: `tests/p4_guided_retraining/som_reanalysis/`.
+Output: `outputs/v1_mnist/lenet5/p4_guided_retraining/som_reanalysis/som_reanalysis_<SOM run ID>[_<revision>]/`. Tests: `tests/p4_guided_retraining/som_reanalysis/`.

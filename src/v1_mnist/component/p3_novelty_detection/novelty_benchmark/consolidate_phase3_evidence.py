@@ -8,8 +8,8 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import yaml
 
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.file_hash import sha256_file
 from src.v1_mnist.component.utils.logging import setup_logger
 from src.v1_mnist.component.utils.run_ids import check_run_id
@@ -119,8 +119,7 @@ def main() -> None:
     parser.add_argument('--config', type=Path, default=CONFIG_PATH)
     parser.add_argument('--root', type=Path, default=Path.cwd())
     args = parser.parse_args()
-    with args.config.open(encoding='utf-8') as stream:
-        config = yaml.safe_load(stream)
+    config = read_yaml(args.config)
     run_id = check_run_id(config['run_id'])
 
     rows, metadata = consolidate(args.root, **settings_from_config(config))

@@ -25,7 +25,7 @@ Safety checks, all before anything is written:
 Results are built in a temporary folder and moved into place only when every
 step succeeded. The test split is never used.
 
-Output: outputs/v1_mnist/p2_som_training_visualization/cluster_analysis/<selected_model>/
+Output: outputs/v1_mnist/lenet5/p2_som_training_visualization/cluster_analysis/<selected_model>/
     cluster_summary.json
     tables/{train,val}_cluster_metrics.csv, tables/{train,val}_class_neuron_intersection.csv
     assignments/{train,val}_bmu.npy, {train,val}_bmu_distance.npy, {train,val}_bmu_assignments.csv

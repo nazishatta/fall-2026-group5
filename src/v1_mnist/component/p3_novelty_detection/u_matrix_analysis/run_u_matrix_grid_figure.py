@@ -9,12 +9,12 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import yaml
 from matplotlib.collections import PolyCollection
 
 from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.u_matrix_novelty import (
     neuron_u_matrix,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.figures import save_pdf
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import setup_logger
@@ -54,8 +54,7 @@ def hexagon_vertices(
 
 def run(config_path: Path) -> Path:
     """Save a new provenance-verified PDF without modifying SOM inputs."""
-    with config_path.open(encoding="utf-8") as stream:
-        config = yaml.safe_load(stream)
+    config = read_yaml(config_path)
 
     run_id = str(config["run_id"])
     check_run_id(run_id)

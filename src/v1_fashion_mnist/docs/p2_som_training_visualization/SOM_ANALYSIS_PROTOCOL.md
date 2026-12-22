@@ -85,7 +85,7 @@ Filled in after the runs, without changing sections 1 to 4.
 
 **Optuna tuning (recorded 2026-11-21).** Stage 2 confirmation, Optuna's choice minus the 3-point
 setting, 5 new SOM seeds (1-5, not the search seed), mean and paired 95% t-interval on validation.
-Negative is better for Optuna. Source: `outputs/v1_fashion_mnist/p2_som_training_visualization/som_optuna_tuning/som_optuna_confirm_<grid>_seeds5_v1/confirmation.json`.
+Negative is better for Optuna. Source: `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/som_optuna_tuning/som_optuna_confirm_<grid>_seeds5_v1/confirmation.json`.
 
 | Grid | 3-point setting | Optuna setting | QE | TE1 (points) | TE1+2 (points) | Verdict |
 |---|---|---|---|---|---|---|
@@ -101,7 +101,7 @@ map: no setting found improves both measures. No test data was used (`test_evalu
 
 **Feature-layer ablation (recorded 2026-11-21).** SOMs on `fc1` and `fc2`, same recipe as the headline map,
 SOM seeds 1-5, paired by seed; fc1 minus fc2, mean and 95% t-interval over the 5 seeds. Source:
-`outputs/v1_fashion_mnist/p2_som_training_visualization/feature_layer_ablation/feature_layer_ablation_som15x15_nb11_ep250_seeds5/tables/statements.csv`.
+`outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/feature_layer_ablation/feature_layer_ablation_som15x15_nb11_ep250_seeds5/tables/statements.csv`.
 
 | Statement | fc1 minus fc2 | Seeds where fc1 is larger | Verdict | MNIST |
 |---|---|---|---|---|
@@ -117,7 +117,7 @@ headline layer, as fixed in section 2. The `fc2` maps' QE AUROC on SVHN ranges f
 
 **Error-pattern baselines and the same-budget comparison (recorded 2026-11-21; exploratory, as on MNIST).**
 Predicting which of the 876 validation images the network gets wrong, on the same validation embeddings.
-Sources: `outputs/v1_fashion_mnist/p2_som_training_visualization/error_pattern_analysis/error_pattern_baselines/error_pattern_baselines_som_15x15/summary.csv`
+Sources: `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/error_pattern_baselines/error_pattern_baselines_som_15x15/summary.csv`
 and `.../error_detector_budget/error_detector_budget_som_15x15/summary.csv`.
 
 | Method | AUROC [95% interval] | Hotspot ratio | Mistakes caught at the SOM hotspots' share of images (3.5%) | MNIST AUROC |
@@ -134,7 +134,7 @@ SOM's value in Phase 2 is the map of where classes mix and where the mistakes si
 SOM hotspot analysis reproduced the Phase 2 robustness result exactly.
 
 **SOM training (recorded 2026-11-21).** The three maps of section 1, seed 42, measured on the 10,500
-validation images. Source: `outputs/v1_fashion_mnist/p2_som_training_visualization/som_nnsom_training/tables/som_grid_ablation.csv`.
+validation images. Source: `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/tables/som_grid_ablation.csv`.
 
 | Grid | Neighbourhood | QE | TE1 (%) | TE1+2 (%) | Neurons used |
 |---|---|---|---|---|---|
@@ -148,7 +148,7 @@ As on MNIST, bigger maps fit the images more closely (lower QE) but keep neighbo
 from the grid comparison's 10 maps per grid (below): 87.9%, 89.0% and 89.5%.
 
 **RQ1: how well the map keeps classes apart (recorded 2026-11-21; descriptive, no pass/fail).** Source:
-`outputs/v1_fashion_mnist/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42/cluster_summary.json`.
+`outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42/cluster_summary.json`.
 
 | Measure | Fashion-MNIST | MNIST |
 |---|---|---|
@@ -159,14 +159,14 @@ from the grid comparison's 10 maps per grid (below): 87.9%, 89.0% and 89.5%.
 The map keeps the classes far better than chance: the highest of the 1,000 shuffles was 0.180. Purity is lower than on
 MNIST, which fits the network's higher validation error rate (8.3% against 0.9%): more images sit in
 neurons where classes mix. Purity on the training images is 0.900, so the map is not much purer on the
-images it was trained on. The class maps are in `outputs/v1_fashion_mnist/p2_som_training_visualization/cluster_analysis/figures/` and the interactive
-report is `outputs/v1_fashion_mnist/p2_som_training_visualization/interactive_report/interactive_report.html` (DVC).
+images it was trained on. The class maps are in `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/cluster_analysis/figures/` and the interactive
+report is `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/interactive_report/interactive_report.html` (DVC).
 
 **RQ2: where the mistakes sit (recorded 2026-11-21).** The network gets 876 of the 10,500 validation images
 wrong (8.3%); its mean confidence is 0.686 on these and 0.942 on the rest. Hotspots are picked on one half
 of the mistakes and judged on the other half (section 2). The held-out ratio is the hotspots' error rate
 divided by the overall error rate (1 = no concentration). Sources:
-`outputs/v1_fashion_mnist/p2_som_training_visualization/error_pattern_analysis/robustness/*_error_pattern_robustness.json` and
+`outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/robustness/*_error_pattern_robustness.json` and
 `error_pattern_robustness_verdict.json` in the same folder.
 
 | Map | Hotspots | Held-out ratio, median [2.5th, 97.5th percentile] | Chance median (95th percentile) | p | Error rate against purity (Spearman) | Verdict | MNIST median ratio |
@@ -197,7 +197,7 @@ neighbourhoods and kept one by QE, TE1 and TE1+2 (labels not used): 7, 11 and 15
 section 1. Each grid then trained 10 maps on resampled training data, scored over 200 repeated splits.
 876 mistakes; the 525 low-confidence images are the 5% the network is least sure about. Decision rule,
 fixed in advance: the whole 95% range inside ±0.02 means the grids are the same, the whole range on one
-side of 0 means one is better, otherwise inconclusive. Source: `outputs/v1_fashion_mnist/p2_som_training_visualization/grid_comparison/grid_comparison_g10_15_20_b10_r200/results.json`.
+side of 0 means one is better, otherwise inconclusive. Source: `outputs/v1_fashion_mnist/lenet5/p2_som_training_visualization/grid_comparison/grid_comparison_g10_15_20_b10_r200/results.json`.
 
 | Comparison | Measure | Difference | 95% range | Bigger grid better in | Verdict |
 |---|---|---|---|---|---|

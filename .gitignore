@@ -88,7 +88,7 @@ reports/Latex_report/**/fig/*.pdf
 reports/Latex_report/**/figures/**/*.pdf
 !reports/Latex_report/**/gwu_logo.pdf
 # The final report's figures are small (under 300 KB each) and are kept in git, so the
-# report builds from a clean clone (Reviews #5 to #9).
+# report builds from a clean clone.
 !reports/Latex_report/Final_Report/fig/*.pdf
 !reports/Latex_report/v1_mnist_final/fig/*.pdf
 !reports/Latex_report/v1_fashion_mnist_final/fig/*.pdf

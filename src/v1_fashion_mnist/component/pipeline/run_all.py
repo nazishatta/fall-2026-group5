@@ -3,7 +3,7 @@ Fashion-MNIST settings.
 
 Nothing here is specific to a step. It calls ``src/v1_mnist/component/pipeline/run_all.py`` with
 ``--config-dir src/v1_fashion_mnist/component/configs``; that folder's ``base.yaml`` names the
-dataset (fashion_mnist) and sends every result to ``outputs/v1_fashion_mnist/``. Every option of
+dataset (fashion_mnist) and sends every result to ``outputs/v1_fashion_mnist/lenet5/``. Every option of
 the shared ``run_all.py`` works here too (--from, --to, --skip-training, --no-report, --dry-run).
 
 Usage (from the code root, the folder that holds src/ and outputs/):

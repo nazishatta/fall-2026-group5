@@ -8,12 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.novelty_overlay import (
     save_novelty_overlay,
     summarize_qe_misses,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.file_hash import sha256_file
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -28,7 +28,7 @@ def resolve_repo_path(value: str) -> Path:
 
 def run(config_path: Path) -> dict[str, Any]:
     """Create fresh output with no test-set access, refits, or overwrites."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     dataset = in_distribution(config_path)
     run_id = str(config["run_id"])
     if not run_id or run_id in {".", ".."} or any(c in run_id for c in "/\\"):

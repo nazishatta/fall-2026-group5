@@ -4,7 +4,7 @@ Proposal step: SOM Setup with NNSOM. Trains self-organizing maps (SOMs) with the
 
 The headline map is `som_15x15_nb11_ep250_s42_v2` (15x15 grid, starting neighbourhood 11, 250 epochs, seed 42). The 10x10 and 20x20 maps are used for robustness checks. `grid_ablation.py` compares the three sizes; the `optuna_*.py` files tune the starting neighbourhood and the number of epochs with Optuna for all three sizes (protocol: `docs/p2_som_training_visualization/som_nnsom_training/OPTUNA_TUNING_PROTOCOL.md`).
 
-Runner: `pipeline/p2_som_training_visualization/run_som_nnsom_training.py`. Results: `outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/` and `som_optuna_tuning/`.
+Runner: `pipeline/p2_som_training_visualization/run_som_nnsom_training.py`. Results: `outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/` and `som_optuna_tuning/`.
 
 ## Folders
 

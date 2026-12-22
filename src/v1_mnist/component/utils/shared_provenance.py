@@ -11,8 +11,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import yaml
 
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.som_io import sha256_file
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -38,8 +38,7 @@ def manifest_path(config_path: str | Path | None = None) -> Path:
 
 def load_manifest(config_path: str | Path | None = None) -> dict[str, Any]:
     """Read canonical Phase 3 frozen input references for the config's dataset."""
-    with manifest_path(config_path).open(encoding="utf-8") as stream:
-        return yaml.safe_load(stream)
+    return read_yaml(manifest_path(config_path))
 
 
 def verify_shared_inputs(

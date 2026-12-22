@@ -1,6 +1,6 @@
 """Train and evaluate NNSOM on frozen CNN embeddings (v1: LeNet-5 on MNIST; dataset and model facts from the config).
 
-All generated artifacts are written below outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training through the
+All generated artifacts are written below outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training through the
 paths declared in som.yaml.
 """
 

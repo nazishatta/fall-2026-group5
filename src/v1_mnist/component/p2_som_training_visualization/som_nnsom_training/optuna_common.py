@@ -12,7 +12,6 @@ import time
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.quality_metrics import (
     evaluate_som_quality,
@@ -25,6 +24,7 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.tra
     train_som_with_history,
 )
 from src.v1_mnist.component.utils.config import load_config
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.dataset_info import dataset_info
 from src.v1_mnist.component.utils.som_data import load_som_data, resolve_embeddings_dir
 
@@ -42,7 +42,7 @@ def resolve(path: str | Path) -> Path:
 
 def load_tuning_config(path: str | Path) -> dict[str, Any]:
     """Read som_optuna.yaml as a plain dictionary."""
-    return yaml.safe_load(resolve(path).read_text(encoding="utf-8"))
+    return read_yaml(resolve(path))
 
 
 def new_run_dir(cfg: dict[str, Any], run_id: str) -> Path:

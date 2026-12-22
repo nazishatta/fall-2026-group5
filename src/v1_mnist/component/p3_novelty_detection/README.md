@@ -1,6 +1,6 @@
 # Phase 3: Novelty Detection (`src/v1_mnist/component/p3_novelty_detection/`)
 
-Tests whether the SOM can tell unfamiliar images from familiar ones, using the frozen Phase 1 CNN and the official SOM. MNIST validation images are the familiar set and SVHN is the outside set; the held-out test split is not used. **Order:** `qe_novelty_detection` → `u_matrix_analysis` → `novelty_benchmark`, then the extra `held_out_class_novelty` test. The newest run folder for each result is listed in the "Start here" table of `outputs/v1_mnist/p3_novelty_detection/README.md`.
+Tests whether the SOM can tell unfamiliar images from familiar ones, using the frozen Phase 1 CNN and the official SOM. MNIST validation images are the familiar set and SVHN is the outside set; the held-out test split is not used. **Order:** `qe_novelty_detection` → `u_matrix_analysis` → `novelty_benchmark`, then the extra `held_out_class_novelty` test. The newest run folder for each result is listed in the "Start here" table of `outputs/v1_mnist/lenet5/p3_novelty_detection/README.md`.
 
 ## Folders
 

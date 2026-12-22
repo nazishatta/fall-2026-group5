@@ -10,7 +10,7 @@
 
 The CNN baseline consists of three sequential pipeline scripts, each driven by a single
 YAML config file (`src/v1_mnist/component/configs/cnn_baseline.yaml`). All outputs land in
-`outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/` automatically via the config system.
+`outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/` automatically via the config system.
 
 ```
 Raw MNIST IDX files (~/Capstone/All_Data/MNIST/raw/)
@@ -37,7 +37,7 @@ Raw MNIST IDX files (~/Capstone/All_Data/MNIST/raw/)
    - Saves {split}_features.npy  (shape: N x 84)
          |
          v
- outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/embeddings/  <-- ready for NNSOM training
+ outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/embeddings/  <-- ready for NNSOM training
 ```
 
 ### Run IDs
@@ -115,7 +115,7 @@ code is not touched during inference — a clean separation of concerns.
 
 ## What the Embeddings Are Used For (NNSOM Training)
 
-The 84-dimensional fc2 vectors from `outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/embeddings/` are the direct input to the
+The 84-dimensional fc2 vectors from `outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/embeddings/` are the direct input to the
 Neural-Network Self-Organizing Map (NNSOM). The SOM will:
 
 1. Cluster the 49,000 training embeddings into a 2-D topographic grid.
@@ -137,7 +137,7 @@ All hyperparameters live in modular YAML files:
 | `src/v1_mnist/component/configs/cnn_baseline.yaml` | CNN baseline overrides (`run.name: cnn_baseline`) |
 | `src/v1_mnist/component/configs/som.yaml`    | SOM configuration (`run.name: som`)                   |
 
-`config.py` auto-merges these and auto-routes all output paths to `outputs/v1_mnist/{run.name}/**`.
+`config.py` auto-merges these and auto-routes all output paths to `outputs/v1_mnist/<model.short_name>/<phase>/<step>/`.
 
 ---
 
