@@ -33,6 +33,7 @@ A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used ex
 | `held_out_class_novelty.yaml` | Phase 3: held-out-digit novelty test (6 known digits, 4 new, 5 splits). |
 | `historical_baseline_verification.yaml` | Phase 3: re-checks the early baseline results on validation data; old result files stay read-only. |
 | `historical_svhn_inspection.yaml` | Phase 3: reads the scores of the early five-method SVHN run for inspection. |
+| `hotspot_cross_fitting.yaml` | Phase 2: hotspot concentration with every validation image measured once, and its interval. |
 | `missed_svhn_figure.yaml` | Phase 3: figure of the SVHN images that QE misses. |
 | `novelty_after_retraining.yaml` | Phase 4: Phase 3's novelty scores on the retrained networks. |
 | `novelty_benchmark.yaml` | Phase 3: the classical novelty benchmark (Isolation Forest, One-Class SVM, autoencoder). |

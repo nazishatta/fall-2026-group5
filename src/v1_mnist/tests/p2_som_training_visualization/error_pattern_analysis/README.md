@@ -7,6 +7,7 @@ Tests for the code in `component/p2_som_training_visualization/error_pattern_ana
 | Folder | What is inside |
 |---|---|
 | [`baselines/`](baselines/README.md) | Tests for the code in `component/p2_som_training_visualization/error_pattern_analysis/baselines/`. |
+| [`cross_fitting/`](cross_fitting/README.md) | Tests for the code in `component/p2_som_training_visualization/error_pattern_analysis/cross_fitting/`. |
 
 ## Files
 
