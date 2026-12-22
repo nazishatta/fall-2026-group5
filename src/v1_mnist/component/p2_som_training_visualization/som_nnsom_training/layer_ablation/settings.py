@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
 
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import resolve_path
 from src.v1_mnist.component.utils.config import load_config
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.image_datasets import DatasetSpec, dataset_spec
 
 DEFAULT_CONFIG = "src/v1_mnist/component/configs/feature_layer_ablation.yaml"
@@ -103,7 +103,7 @@ def run_id_for(name: str, recipe: SomRecipe, seeds: int, revision: str) -> str:
 
 def _yaml(path: Path) -> dict[str, Any]:
     """Read a YAML file into a dict."""
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
+    return read_yaml(path)
 
 
 def load_ablation_settings(config_path: str | Path | None, repo_root: Path) -> AblationSettings:

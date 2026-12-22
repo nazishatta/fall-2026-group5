@@ -8,7 +8,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
 
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import resolve_path
 from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.settings import (
@@ -16,6 +15,7 @@ from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.settings import 
     cell_name,
     load_reanalysis_settings,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 
 DEFAULT_CONFIG = "src/v1_mnist/component/configs/novelty_after_retraining.yaml"
 
@@ -63,11 +63,9 @@ class NoveltySettings:
 def load_novelty_settings(config_path: str | Path | None, repo_root: Path) -> NoveltySettings:
     """Read the configs and check the cells against the SOM re-analysis run."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     reanalysis = load_reanalysis_settings(raw["inputs"]["som_reanalysis_config"], repo_root)
-    provenance = yaml.safe_load(
-        resolve_path(repo_root, raw["inputs"]["phase3_provenance_config"]).read_text(encoding="utf-8")
-    )
+    provenance = read_yaml(resolve_path(repo_root, raw["inputs"]["phase3_provenance_config"]))
     arms = tuple(str(a) for a in raw["cells"]["arms"])
     seeds = tuple(int(s) for s in raw["cells"]["seeds"])
     if not set(arms) <= set(reanalysis.arms) or not set(seeds) <= set(reanalysis.seeds):

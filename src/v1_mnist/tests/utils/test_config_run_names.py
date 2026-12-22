@@ -12,7 +12,7 @@ from src.v1_mnist.component.utils.config import load_config
 def write_config(folder: Path, run_name: str) -> Path:
     """Write the config to a YAML file and return its path."""
     path = folder / "run.yaml"
-    path.write_text(f"run:\n  name: {run_name}\n", encoding="utf-8")
+    path.write_text(f"run:\n  name: {run_name}\nmodel:\n  short_name: tiny_net\n", encoding="utf-8")
     return path
 
 
@@ -33,4 +33,4 @@ def test_old_run_names_are_refused(tmp_path: Path, old: str, new: str) -> None:
 def test_run_names_map_to_phase_folders(tmp_path: Path, name: str, folder: str) -> None:
     """Check run names map to phase folders."""
     config = load_config(write_config(tmp_path, name))
-    assert Path(config.paths.output_dir) == Path("./outputs/v1_mnist") / folder
+    assert Path(config.paths.output_dir) == Path("./outputs/v1_mnist/tiny_net") / folder

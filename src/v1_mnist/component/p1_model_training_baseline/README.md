@@ -1,6 +1,6 @@
 # Phase 1: Model Training Baseline (`src/v1_mnist/component/p1_model_training_baseline/`)
 
-Prepares the data and trains the CNN whose embeddings every later phase studies. **Order:** `data_pipeline` → `cnn_baseline_training`. Runners in `pipeline/p1_model_training_baseline/`, tests in `tests/p1_model_training_baseline/`, results in `outputs/v1_mnist/p1_model_training_baseline/`.
+Prepares the data and trains the CNN whose embeddings every later phase studies. **Order:** `data_pipeline` → `cnn_baseline_training`. Runners in `pipeline/p1_model_training_baseline/`, tests in `tests/p1_model_training_baseline/`, results in `outputs/v1_mnist/lenet5/p1_model_training_baseline/`.
 
 ## Folders
 

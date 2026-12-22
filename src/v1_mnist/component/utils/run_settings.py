@@ -3,7 +3,7 @@
 Everything comes from a SOM config (som.yaml or a robustness config):
 grid size, the selected model's run ID, and the embeddings folder.
 The model is accepted only if its SHA-256 matches the hash recorded
-when it was trained (outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/logs/run_manifest.csv, written
+when it was trained (outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/logs/run_manifest.csv, written
 by train_som.py) and the hash stored in its metrics file.
 """
 

@@ -9,8 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
 
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.hotspots import n_hotspots
 from src.v1_mnist.component.utils.run_settings import (
     AnalysisSettings,
@@ -50,7 +50,7 @@ def load_pool_settings(
 ) -> tuple[PoolSettings, AnalysisSettings]:
     """Read retraining.yaml and the headline SOM's settings it points to."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     som_config = str(raw["inputs"]["som_config"])
     analysis = load_analysis_settings(som_config, repo_root)
     rule = analysis_config(som_config, repo_root)

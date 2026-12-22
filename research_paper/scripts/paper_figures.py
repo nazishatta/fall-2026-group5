@@ -49,7 +49,7 @@ class Study:
 
     key: str
     title: str
-    root: str
+    root: str            # results folder under outputs/: <study>/<model>
     som_run: str
     overlay_run: str
     retraining_run: str
@@ -58,9 +58,9 @@ class Study:
 
 
 STUDIES = [
-    Study("mnist", "MNIST", "v1_mnist", "som_15x15_nb11_ep250_s42_v2", "mnist_svhn_som_overlay_s42_v1",
+    Study("mnist", "MNIST", "v1_mnist/lenet5", "som_15x15_nb11_ep250_s42_v2", "mnist_svhn_som_overlay_s42_v1",
           "augmentation_comparison_som_15x15_nb11_ep250_s42_v2_r2", [str(i) for i in range(10)], "digit"),
-    Study("fashion_mnist", "Fashion-MNIST", "v1_fashion_mnist", "som_15x15_nb11_ep250_s42",
+    Study("fashion_mnist", "Fashion-MNIST", "v1_fashion_mnist/lenet5", "som_15x15_nb11_ep250_s42",
           "fashion_mnist_svhn_som_overlay_s42_v1", "augmentation_comparison_som_15x15_nb11_ep250_s42_r3",
           FASHION_SHORT, "class"),
 ]

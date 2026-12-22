@@ -35,13 +35,13 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Callable, Optional, Sequence
 
-import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[4]          # code root (holds src/ and outputs/)
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from src.v1_mnist.component.pipeline.completion import RECORD, is_complete, write_record  # noqa: E402
+from src.v1_mnist.component.utils.config_files import read_yaml  # noqa: E402
 from src.v1_mnist.component.utils.in_distribution import in_distribution  # noqa: E402
 from src.v1_mnist.component.utils.logging import get_console_logger  # noqa: E402
 
@@ -166,7 +166,7 @@ class P3Step:
 
 def results_folder(config_path: str | Path) -> Path | None:
     """Folder a config writes to (its output folder plus run ID), or None if the config does not name one."""
-    raw = yaml.safe_load(resolve(config_path).read_text(encoding="utf-8")) or {}
+    raw = read_yaml(resolve(config_path))
     run_id = raw.get("run_id")
     if run_id is None:
         datasets = raw.get("ood_datasets") or []

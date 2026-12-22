@@ -56,7 +56,7 @@ def test_train_settings_default_to_the_mnist_input() -> None:
 
 def test_mnist_retraining_config_gives_grey_28_and_the_digit_word() -> None:
     """Check that MNIST retraining config gives grey 28 and the digit word."""
-    embeddings = ROOT / "outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/embeddings"
+    embeddings = ROOT / "outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/embeddings"
     if not (embeddings / "train_features.npy").is_file():
         pytest.skip("needs the MNIST embeddings (dvc pull)")
     settings = load_experiment_settings("curriculum", None, ROOT)

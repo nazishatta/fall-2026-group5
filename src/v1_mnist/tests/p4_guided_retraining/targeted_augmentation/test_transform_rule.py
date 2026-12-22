@@ -23,7 +23,7 @@ from src.v1_mnist.component.p4_guided_retraining.targeted_augmentation.transform
 ROOT = Path(__file__).resolve().parents[5]
 MNIST = ROOT / "src/v1_mnist/component/configs/retraining.yaml"
 FASHION = ROOT / "src/v1_fashion_mnist/component/configs/retraining.yaml"
-CHECKS = ROOT / "outputs/v1_fashion_mnist/p4_guided_retraining/targeted_augmentation"
+CHECKS = ROOT / "outputs/v1_fashion_mnist/lenet5/p4_guided_retraining/targeted_augmentation"
 
 
 def _transforms(config: Path) -> dict[str, float]:

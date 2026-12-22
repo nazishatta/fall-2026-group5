@@ -93,7 +93,7 @@ matched to existing EC2 artifacts by hashing file contents.
 
 Verified SOM model:
 
-`outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/som_models/som_15x15_nb11_ep250_s42_v2`
+`outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/som_models/som_15x15_nb11_ep250_s42_v2`
 
 An additional SOM file named `som_15x15_seed42_v1`
 has identical file contents and the same SHA-256.
@@ -119,11 +119,11 @@ the existing EC2 files:
 
 Verified repository-relative files:
 
-- SOM: `outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/som_models/som_15x15_nb11_ep250_s42_v2`
-- CNN: `outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/checkpoints/lenet5_best.pth`
-- Training embeddings: `outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/embeddings/train_features.npy`
-- Training QE: `outputs/v1_mnist/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42_v2/assignments/train_bmu_distance.npy`
-- Validation QE: `outputs/v1_mnist/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42_v2/assignments/val_bmu_distance.npy`
+- SOM: `outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/som_models/som_15x15_nb11_ep250_s42_v2`
+- CNN: `outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/checkpoints/lenet5_best.pth`
+- Training embeddings: `outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/embeddings/train_features.npy`
+- Training QE: `outputs/v1_mnist/lenet5/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42_v2/assignments/train_bmu_distance.npy`
+- Validation QE: `outputs/v1_mnist/lenet5/p2_som_training_visualization/cluster_analysis/som_15x15_nb11_ep250_s42_v2/assignments/val_bmu_distance.npy`
 
 These are file-content matches, not proof of the exact historical
 executing configuration.

@@ -7,7 +7,7 @@
 **Question:** our error-pattern findings come from the 15x15 map. Do they still hold on a 20x20 map and a 10x10 map?
 
 - Rules: `ERROR_PATTERN_ROBUSTNESS_CRITERIA.md`, committed in `d9604e0` under its old name (2026-10-06, 22:12 EDT) before any check was run (first run 22:14 EDT).
-- Code: `error_pattern_robustness.py`, `error_pattern_robustness_verdict.py`. Raw outputs: `outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/robustness/*_error_pattern_robustness.json` and `error_pattern_robustness_verdict.json`.
+- Code: `error_pattern_robustness.py`, `error_pattern_robustness_verdict.py`. Raw outputs: `outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/robustness/*_error_pattern_robustness.json` and `error_pattern_robustness_verdict.json`.
 - Data: validation split (10,500 images, 92 CNN mistakes). The test split was not used. Each model's fingerprint was checked against `run_manifest.csv` first.
 
 ## Verdict: the error-pattern findings hold on every grid

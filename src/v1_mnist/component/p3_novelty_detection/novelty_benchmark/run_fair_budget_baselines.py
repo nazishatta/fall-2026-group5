@@ -11,7 +11,6 @@ from typing import Any
 
 import numpy as np
 import torch
-import yaml
 from sklearn.metrics import average_precision_score, roc_auc_score
 
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.extractor import (
@@ -30,6 +29,7 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.run_qe_ood
     prepare,
     read_settings,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import setup_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -124,8 +124,7 @@ def evaluate_seed(
 
 def run(config_path: Path) -> Path:
     """Execute fresh equal-pool fits, without overwriting old results."""
-    with config_path.open(encoding="utf-8") as stream:
-        config = yaml.safe_load(stream)
+    config = read_yaml(config_path)
     validate_protocol(config)
     dataset = in_distribution(config_path)
 

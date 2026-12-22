@@ -7,7 +7,7 @@ Usage (from the code root):
 By default the headline SOM is the config's selected model, the robustness SOMs are
 those named by the configs in robustness_check.configs, the folder is
 paths.analysis_dir and alpha is analysis.robustness.alpha.
-Writes outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/robustness/error_pattern_robustness_verdict.json
+Writes outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/robustness/error_pattern_robustness_verdict.json
 (refuses if it exists: results are never overwritten).
 """
 

@@ -2,6 +2,14 @@
 
 Every setting lives here, never in the code: paths, run IDs, seeds, grid sizes, thresholds and hyperparameters. `base.yaml` is read by every step. Each runner says which config it reads; for a step with several configs (for example the SOM robustness maps) each config makes its own run ID. Configs that were used for a finished run are not edited; a change means a new config or a new run ID.
 
+## Output paths and the model folder
+
+Results are grouped by model: `outputs/<study>/<model>/<phase>/<step>/...`. The model folder is `model.short_name` in the `base.yaml` next to a config (`lenet5` here).
+
+The configs below write their output paths **without** the model folder, for example `outputs/v1_mnist/p2_som_training_visualization/...`. When the code reads a config (`utils/config_files.py`), it adds the folder: `outputs/v1_mnist/lenet5/p2_som_training_visualization/...`. The files are kept as they were because their SHA-256 is stored with the results they made, and the Phase 4 protocol stamp records `retraining.yaml`; editing the paths would break those records.
+
+A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used exactly as written. Write new configs that way.
+
 ## Folders
 
 | Folder | What is inside |

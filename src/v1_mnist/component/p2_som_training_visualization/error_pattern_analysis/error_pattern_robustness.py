@@ -21,7 +21,7 @@ Secondary (novelty signal, reported only): BMU distance, errors vs correct.
 
 Usage (from the code root):
   python src/v1_mnist/component/p2_som_training_visualization/error_pattern_analysis/error_pattern_robustness.py [--config CONFIG]
-Writes outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/robustness/<selected_model>_error_pattern_robustness.json.
+Writes outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/robustness/<selected_model>_error_pattern_robustness.json.
 """
 
 from __future__ import annotations

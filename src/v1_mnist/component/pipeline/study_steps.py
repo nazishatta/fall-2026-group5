@@ -39,9 +39,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
 
 from src.v1_mnist.component.pipeline.common import PIPELINE, REPO_ROOT, Step, resolve
+from src.v1_mnist.component.utils.config_files import read_yaml
 
 COMPONENT = REPO_ROOT / "src" / "v1_mnist" / "component"
 P2 = PIPELINE / "p2_som_training_visualization"
@@ -148,7 +148,7 @@ def _grid_comparison(d: str) -> list[Step]:
 
 def optuna_grids(config: str) -> list[str]:
     """The grids named in a som_optuna.yaml (``optuna.grids``)."""
-    raw = yaml.safe_load(resolve(config).read_text(encoding="utf-8")) or {}
+    raw = read_yaml(resolve(config))
     return [str(grid) for grid in raw["optuna"]["grids"]]
 
 
@@ -265,7 +265,7 @@ def _grid_results(d: str) -> list[Path]:
 
 def _optuna_results(d: str) -> list[Path]:
     """Result files of the Optuna tuning."""
-    raw = yaml.safe_load(resolve(f"{d}/som_optuna.yaml").read_text(encoding="utf-8")) or {}
+    raw = read_yaml(resolve(f"{d}/som_optuna.yaml"))
     return [resolve(raw["paths"]["summary_table"])]
 
 
@@ -279,7 +279,7 @@ def _ablation_results(d: str) -> list[Path]:
 
 def _statements_results(d: str) -> list[Path]:
     """Result files of the novelty statements."""
-    raw = yaml.safe_load(resolve(f"{d}/novelty_statements.yaml").read_text(encoding="utf-8")) or {}
+    raw = read_yaml(resolve(f"{d}/novelty_statements.yaml"))
     return [resolve(raw["output_root"]) / str(raw["run_id"]) / "novelty_statements.json"]
 
 

@@ -2,7 +2,7 @@
 
 SOMs on two layers of the frozen Phase 1 LeNet-5, `fc1` (120 numbers) and `fc2` (84 numbers, the layer every other step uses), with the same Phase 2 recipe and 5 SOM seeds each. They are compared on the error-cell AUROC, the purity and the QE novelty AUROC against SVHN. The proposal's paper outline asks for this ablation. The headline layer stays `fc2` whatever the result.
 
-Runner: `pipeline/p2_som_training_visualization/run_feature_layer_ablation.py` (`--stage extract`, then `som`, then `compare`). Config: `configs/feature_layer_ablation.yaml`. Protocol: `docs/p2_som_training_visualization/som_nnsom_training/FEATURE_LAYER_ABLATION_PROTOCOL.md`. Results: `outputs/v1_mnist/p2_som_training_visualization/feature_layer_ablation/`.
+Runner: `pipeline/p2_som_training_visualization/run_feature_layer_ablation.py` (`--stage extract`, then `som`, then `compare`). Config: `configs/feature_layer_ablation.yaml`. Protocol: `docs/p2_som_training_visualization/som_nnsom_training/FEATURE_LAYER_ABLATION_PROTOCOL.md`. Results: `outputs/v1_mnist/lenet5/p2_som_training_visualization/feature_layer_ablation/`.
 
 ## Files
 

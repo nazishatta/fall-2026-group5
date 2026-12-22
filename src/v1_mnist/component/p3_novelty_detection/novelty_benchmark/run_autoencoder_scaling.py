@@ -17,7 +17,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.autoencoder_scaling import (
     AutoencoderFitter,
@@ -30,6 +29,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.unified_novel
     evaluate,
     stratified_bootstrap,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import InDistribution, in_distribution
 from src.v1_mnist.component.utils.logging import get_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -48,7 +48,7 @@ def repo_path(value: str) -> Path:
 
 def read_config(config_path: Path) -> dict[str, Any]:
     """Load the config and reject unsafe run IDs or an invalid design."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     run_id = config.get("run_id")
     check_run_id(run_id)
     check_design(

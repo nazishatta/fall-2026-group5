@@ -6,7 +6,7 @@ validation error count, error rate, 95% Wilson lower bound of the error rate,
 mean CNN confidence, and the hotspot map (1 = hotspot, by the project's one
 hotspot rule).
 
-Output: outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/<selected_model>/figures/pdf/
+Output: outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/<selected_model>/figures/pdf/
 Cluster analysis heatmaps: cluster_analysis/cluster_heatmaps.py.
 
 Usage (from the code root):

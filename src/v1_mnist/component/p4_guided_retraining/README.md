@@ -12,7 +12,7 @@ p4_guided_retraining/
 
 **Order:** `hard_example_mining` → `targeted_augmentation` → `som_reanalysis` → `novelty_after_retraining`.
 Compare against a random-selection control over at least 5 seeds.
-Runners are in `pipeline/p4_guided_retraining/`, tests in `tests/p4_guided_retraining/`, results in `outputs/v1_mnist/p4_guided_retraining/`. Code used by both steps (frozen split, CNN trainer, metrics, paired statistics, protocol stamp) is in `utils/`.
+Runners are in `pipeline/p4_guided_retraining/`, tests in `tests/p4_guided_retraining/`, results in `outputs/v1_mnist/lenet5/p4_guided_retraining/`. Code used by both steps (frozen split, CNN trainer, metrics, paired statistics, protocol stamp) is in `utils/`.
 
 **Protocol:** `docs/p4_guided_retraining/RETRAINING_PROTOCOL.md`, frozen before any test use.
 

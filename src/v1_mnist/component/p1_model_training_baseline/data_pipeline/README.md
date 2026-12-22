@@ -2,7 +2,7 @@
 
 Proposal step: Environment Setup & Data Pipeline. Pools the 70,000 MNIST images (the 60,000 training and 10,000 test images), splits them 70/15/15 by digit with seed 42 (49,000 train / 10,500 validation / 10,500 test), and draws the class-distribution charts and a grid of sample images.
 
-Runner: `pipeline/p1_model_training_baseline/run_data_pipeline.py`. Results: `outputs/v1_mnist/p1_model_training_baseline/data_pipeline/`. Tests: `tests/p1_model_training_baseline/data_pipeline/`.
+Runner: `pipeline/p1_model_training_baseline/run_data_pipeline.py`. Results: `outputs/v1_mnist/lenet5/p1_model_training_baseline/data_pipeline/`. Tests: `tests/p1_model_training_baseline/data_pipeline/`.
 
 ## Files
 

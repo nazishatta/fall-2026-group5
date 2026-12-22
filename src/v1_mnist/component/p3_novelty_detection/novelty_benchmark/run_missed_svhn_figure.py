@@ -9,9 +9,9 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import numpy as np
-import yaml
 from scipy.io import loadmat
 
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.figures import save_pdf
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import setup_logger
@@ -30,8 +30,7 @@ def repository_path(value: str) -> Path:
 
 def run(config_path: Path) -> Path:
     """Verify original examples and save a provenance-tracked PDF."""
-    with config_path.open(encoding="utf-8") as stream:
-        config = yaml.safe_load(stream)
+    config = read_yaml(config_path)
 
     run_id = str(config["run_id"])
     check_run_id(run_id)

@@ -1,6 +1,6 @@
 # The feedback loop: SOM analysis → targeted retraining → SOM structure
 
-How the three steps of Phase 4 connect, and what the re-analysis found. Protocol: `SOM_REANALYSIS_PROTOCOL.md`. Numbers come from `outputs/v1_mnist/p4_guided_retraining/som_reanalysis/<run folder>/tables/`.
+How the three steps of Phase 4 connect, and what the re-analysis found. Protocol: `SOM_REANALYSIS_PROTOCOL.md`. Numbers come from `outputs/v1_mnist/lenet5/p4_guided_retraining/som_reanalysis/<run folder>/tables/`.
 
 ## The loop
 

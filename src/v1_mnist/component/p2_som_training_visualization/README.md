@@ -1,6 +1,6 @@
 # Phase 2: SOM Training & Visualization (`src/v1_mnist/component/p2_som_training_visualization/`)
 
-Trains the SOM on the frozen CNN embeddings, then studies its clusters and where the CNN's mistakes fall. **Order:** `som_nnsom_training` → `cluster_analysis` → `error_pattern_analysis` → `interactive_report`. Runners in `pipeline/p2_som_training_visualization/`, tests in `tests/p2_som_training_visualization/`, results in `outputs/v1_mnist/p2_som_training_visualization/`. Each step folder except `interactive_report` also has an `*_EXPLAINED.md` in `docs/`.
+Trains the SOM on the frozen CNN embeddings, then studies its clusters and where the CNN's mistakes fall. **Order:** `som_nnsom_training` → `cluster_analysis` → `error_pattern_analysis` → `interactive_report`. Runners in `pipeline/p2_som_training_visualization/`, tests in `tests/p2_som_training_visualization/`, results in `outputs/v1_mnist/lenet5/p2_som_training_visualization/`. Each step folder except `interactive_report` also has an `*_EXPLAINED.md` in `docs/`.
 
 ## Folders
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-import yaml
 
 from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis.baselines.run_preflight import (
     ensure_not_done,
@@ -15,15 +14,16 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
     load_baseline_settings,
     resolve_path,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 
 CODE_ROOT = Path(__file__).resolve().parents[6]
 
 
 def _embeddings_available() -> bool:
     """True when the DVC-tracked embeddings named in the configs are in this checkout."""
-    baseline_cfg = yaml.safe_load(resolve_path(CODE_ROOT, DEFAULT_CONFIG).read_text(encoding="utf-8"))
+    baseline_cfg = read_yaml(resolve_path(CODE_ROOT, DEFAULT_CONFIG))
     som_cfg_path = resolve_path(CODE_ROOT, str(baseline_cfg["inputs"]["som_config"]))
-    som_cfg = yaml.safe_load(som_cfg_path.read_text(encoding="utf-8"))
+    som_cfg = read_yaml(som_cfg_path)
     embeddings_dir = resolve_path(CODE_ROOT, str(som_cfg["paths"]["embeddings_dir"]))
     return (embeddings_dir / "train_features.npy").is_file()
 

@@ -18,7 +18,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
+from src.v1_mnist.component.utils.config_files import read_yaml
+
 
 MNIST = "mnist"
 
@@ -91,7 +92,7 @@ def in_distribution(config_path: str | Path) -> InDistribution:
     base = Path(config_path).resolve().parent / "base.yaml"
     if not base.is_file():
         return InDistribution()
-    raw = yaml.safe_load(base.read_text(encoding="utf-8")) or {}
+    raw = read_yaml(base)
     dataset = raw.get("dataset") or {}
     name = str(dataset.get("name", MNIST))
     if name == MNIST:

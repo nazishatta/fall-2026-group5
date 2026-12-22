@@ -4,7 +4,7 @@ Draws the error maps on the validation split: the error-rate map
 (colour: error rate, size: support) and the complex error map.
 
 Output (folders come from the SOM config):
-    outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/figures/<model_name>/
+    outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/figures/<model_name>/
         analysis_maps, visualization_manifest.json
 Log: error_pattern_analysis/logs/<model_name>_error_figures.log
 

@@ -22,7 +22,7 @@ Steps (scripts in p3_novelty_detection/novelty_benchmark/), in the order they ru
      (read-only, writes nothing).
  17. consolidate_evidence: join the headline numbers of three saved runs into one table.
 
-Results go to outputs/v1_mnist/p3_novelty_detection/novelty_benchmark/<run_id>/.
+Results go to outputs/v1_mnist/lenet5/p3_novelty_detection/novelty_benchmark/<run_id>/.
 Only MNIST validation and SVHN are scored; the held-out MNIST test split is never used.
 
 Usage (from the code root, the folder that holds src/ and outputs/):

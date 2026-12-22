@@ -160,7 +160,7 @@ SOM better than max-softmax) and H3 unchanged. Training and validation images on
 Filled in after the runs, without changing sections 1 to 6. Recorded 2026-11-21. One LeNet-5 and one SOM
 (15x15, seed 42) unless stated; Fashion-MNIST validation (10,500 images) against SVHN test (26,032 images);
 the Fashion-MNIST test split was never read. Every run folder is listed in
-`outputs/v1_fashion_mnist/p3_novelty_detection/run_manifest.csv`.
+`outputs/v1_fashion_mnist/lenet5/p3_novelty_detection/run_manifest.csv`.
 
 **Far novelty: SVHN** (`novelty_benchmark/fashion_mnist_svhn_novelty_statements_s42_v1`). AUROC with its
 stratified bootstrap 95% interval:

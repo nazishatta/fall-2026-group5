@@ -12,4 +12,4 @@ Arms (`configs/retraining.yaml`, section `augmentation`): `standard`; `augmented
 | `../../utils/image_transforms.py` | small rotation, shift, zoom, shear; no flips; seeded |
 
 Runner: `pipeline/p4_guided_retraining/run_targeted_augmentation.py --stage check|train|summary|final_test`; commands in `../HOW_TO_RUN.md`.
-Output: `outputs/v1_mnist/p4_guided_retraining/targeted_augmentation/augmentation_comparison_<SOM run ID>/`. Tests: `tests/p4_guided_retraining/targeted_augmentation/`.
+Output: `outputs/v1_mnist/lenet5/p4_guided_retraining/targeted_augmentation/augmentation_comparison_<SOM run ID>/`. Tests: `tests/p4_guided_retraining/targeted_augmentation/`.

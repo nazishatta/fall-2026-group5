@@ -140,7 +140,7 @@ Each analysis has its own figure script: `som_nnsom_training/visualize_som.py`, 
 
 ## Where the results go
 
-Everything goes under `outputs/v1_mnist/`:
+Everything goes under `outputs/v1_mnist/lenet5/` (the model folder is `model.short_name` in `base.yaml`):
 
 | Step | Folder |
 |---|---|

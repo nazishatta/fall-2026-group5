@@ -30,7 +30,6 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 import numpy as np  # noqa: E402
-import yaml  # noqa: E402
 
 from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.cnn_score_inference import (  # noqa: E402
     reconstruct_logits,
@@ -50,6 +49,7 @@ from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.required_base
     mahalanobis_novelty,
     max_softmax_novelty,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml  # noqa: E402
 from src.v1_mnist.component.utils.in_distribution import in_distribution  # noqa: E402
 from src.v1_mnist.component.utils.logging import get_logger  # noqa: E402
 from src.v1_mnist.component.utils.repo_paths import resolve_inside  # noqa: E402
@@ -65,7 +65,7 @@ INPUTS = ("checkpoint", "train_features", "train_labels", "validation_features",
 
 def read_config(config_path: Path) -> dict[str, Any]:
     """The step's config; refuses a bad run ID or missing sections."""
-    config = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     check_run_id(config.get("run_id"))
     for section in ("inputs", "expected_sha256", "expected", "inference", "evaluation", "qe_config"):
         if section not in config:

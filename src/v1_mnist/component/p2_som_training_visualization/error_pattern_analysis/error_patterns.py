@@ -19,7 +19,7 @@ detection) and are not compared here.
 
 Validation split only; the test split is never used.
 
-Output: outputs/v1_mnist/p2_som_training_visualization/error_pattern_analysis/<selected_model>/
+Output: outputs/v1_mnist/lenet5/p2_som_training_visualization/error_pattern_analysis/<selected_model>/
     error_summary.json
     tables/val_error_geography.csv, val_hotspots.csv, val_confusion_pairs.csv,
            val_misclassified_samples.csv

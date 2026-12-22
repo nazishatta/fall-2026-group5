@@ -31,7 +31,7 @@ def test_saved_metrics_match_expected_values() -> None:
     import json
 
     path = Path(
-        "outputs/v1_mnist/p3_novelty_detection/novelty_benchmark/"
+        "outputs/v1_mnist/lenet5/p3_novelty_detection/novelty_benchmark/"
         "mnist_svhn_qe_umatrix_random_s42_v1/"
         "qe_umatrix_random_metrics.json"
     )

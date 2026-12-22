@@ -9,10 +9,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-import yaml
 
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import resolve_path
 from src.v1_mnist.component.utils.config import load_config
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.run_ids import check_run_id
 
 DEFAULT_CONFIG = "src/v1_mnist/component/configs/grid_comparison.yaml"
@@ -134,9 +134,9 @@ def _contrast(raw: dict[str, Any]) -> Contrast:
 def load_grid_settings(config_path: str | Path | None, repo_root: Path) -> GridSettings:
     """Read the config and check the design."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     inputs = {k: resolve_path(repo_root, v) for k, v in raw["inputs"].items()}
-    som_raw = yaml.safe_load(inputs["som_config"].read_text(encoding="utf-8"))
+    som_raw = read_yaml(inputs["som_config"])
     cnn = load_config(str(inputs["cnn_config"]))
     design, endpoint, comp = raw["design"], raw["endpoint"], raw["comparisons"]
 

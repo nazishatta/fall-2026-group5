@@ -5,7 +5,7 @@ connections, U-Matrix, train/validation hit histograms, component planes,
 feature maps and (with the extended switch) dense NNSOM plots.
 
 Output (folders come from the SOM config):
-    outputs/v1_mnist/p2_som_training_visualization/som_nnsom_training/figures/<model_name>/
+    outputs/v1_mnist/lenet5/p2_som_training_visualization/som_nnsom_training/figures/<model_name>/
         core, feature maps, component planes, extended, visualization_manifest.json
 Log: som_nnsom_training/logs/<model_name>_visualize.log
 

@@ -11,7 +11,7 @@ Steps (scripts in p3_novelty_detection/qe_novelty_detection/):
   5. qe_threshold_sweep: the QE score at several training-percentile cutoffs (90 to 99.5),
      with threshold-free AUROC and a label-shuffle control.
 
-Results go to outputs/v1_mnist/p3_novelty_detection/qe_novelty_detection/<run_id>/.
+Results go to outputs/v1_mnist/lenet5/p3_novelty_detection/qe_novelty_detection/<run_id>/.
 
 Usage (from the code root, the folder that holds src/ and outputs/):
   python src/v1_mnist/component/pipeline/p3_novelty_detection/run_qe_novelty_detection.py \

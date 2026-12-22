@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis.baselines.budget import (
     bootstrap_caught,
@@ -32,6 +31,7 @@ from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis
     load_baseline_settings,
     resolve_path,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.logging import get_logger
 from src.v1_mnist.component.utils.run_provenance import ensure_not_done, write_json
 from src.v1_mnist.component.utils.scores import max_softmax_score
@@ -56,7 +56,7 @@ class BudgetSettings:
 def load_budget_settings(config_path: str | Path | None, repo_root: Path) -> BudgetSettings:
     """Read the same-budget config and the baseline run it builds on, and return its settings."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     base, analysis = load_baseline_settings(raw["inputs"]["baselines_config"], repo_root)
     revision = raw["run"].get("revision") or ""
     run_id = f"{raw['run']['name']}_som_{analysis.grid_height}x{analysis.grid_width}" + (f"_{revision}" if revision else "")
