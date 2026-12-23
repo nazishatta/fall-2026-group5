@@ -45,6 +45,15 @@ New models are added next to LeNet-5, not in its place.
 SVHN is the outside (novel) dataset for every row. Each new model and dataset goes through all four phases with the same
 code; only the settings change.
 
+**Data preparation for the new runs** (as in [`Project_proposal.md`](Project_proposal.md)):
+
+- **Split:** CIFAR-10 is split 70/15/15 into train, validation and test, with the same class mix in each part: 42,000,
+  9,000 and 9,000 of its 60,000 images. MNIST and Fashion-MNIST keep their saved splits.
+- **Pixel values:** ResNet-18 and ViT-Tiny use the mean and standard deviation that their ImageNet weights were trained
+  with. LeNet-5 keeps pixels scaled to [0, 1].
+- **Training images:** random crop and horizontal flip are used when training on CIFAR-10. Validation and test images are
+  not changed this way.
+
 ---
 
 ## 3. Plan of work
@@ -63,6 +72,11 @@ The steps are done in this order. Steps 1 and 2 can run at the same time.
 | 6    | 3: Novelty Detection            | Compare the SOM again with max-softmax, energy, Mahalanobis and nearest-neighbour scores on the new results, and say clearly where the SOM is better and where it is not | Nazish                                                  |
 | 7    | 2: SOM Training & Visualization | Show what the map gives that these scores cannot: error hotspot maps compared across models and datasets                                                                 | Fyrooz                                                  |
 | 8    | Report and paper                | Update the final report and the paper with the new results                                                                                                               | Both                                                    |
+
+Step 4 meets the project's aim of one pipeline that can be used with any dataset and model.
+
+In steps 5 and 6, Isolation Forest, One-Class SVM and the autoencoder stay in the comparison next to the four scores in
+step 6. Every method is measured with AUROC, AUPR and the false positive rate at 95% true positive rate (FPR95).
 
 Steps 1 to 3 come before step 5, so that the long runs use the corrected statistics and are done only once.
 
@@ -93,8 +107,10 @@ other's pull requests.
 These are decided on validation data, or before training starts, and recorded in the protocols:
 
 - which pretrained weights to use, and how much of each network to train further;
-- how the images are resized and normalised for the pretrained models;
-- the CIFAR-10 split (MNIST and Fashion-MNIST use 70/15/15);
+- how the images are resized for the pretrained models;
+- whether to shorten the embeddings with PCA (to 50 to 100 values) before training the SOM. LeNet-5 gives 84 values per
+  image, ResNet-18 gives 512 and ViT-Tiny gives 192. PCA makes training faster but can lose information, so it would be
+  fitted on training images only, and the share of variance kept would be reported;
 - the SOM grid size and training settings for the new embeddings;
 - the rule that decides which images are hard, for each new model and dataset.
 
@@ -105,6 +121,7 @@ These are decided on validation data, or before training starts, and recorded in
 - One full report for each new model and dataset: `reports/Latex_report/v1_<model>_<dataset>/`.
 - Short reports for the changes to the LeNet-5 results: `reports/Latex_report/Updated_results_1/`.
 - One table that compares the SOM with the simple baselines across every model and dataset.
+- Updated notebooks (one per phase), READMEs and pinned `requirements.txt` that cover the new models and dataset.
 - An updated final report and paper.
 
 ---
