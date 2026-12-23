@@ -5,8 +5,8 @@
 # unknown_digits keeps its key name (the code reads it); here it lists Fashion-MNIST class numbers,
 # drawn by the same rule, as the protocol requires (section 4).
 # ==============================================================================
-# Novelty detection on held-out classes (Phase 3, near novelty): train on 6 digits, treat the other 4 as novel.
-# Protocol: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL.md
+# Novelty detection on held-out classes (Phase 3, near novelty): train on 8 classes, treat the other 2 as novel.
+# Protocol: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V5.md
 #
 # Training and validation images of the frozen split only; the Fashion-MNIST test split is never read.
 # The network recipe comes from cnn_baseline.yaml and the map recipe from som.yaml, so nothing is tuned here.
@@ -14,9 +14,9 @@
 # ==============================================================================
 
 run:
-  name: held_out_class_novelty
+  name: held_out_class_novelty_balanced
   # Run folder: <name>_lenet5_som<H>x<W>_nb<N>_ep<E>_s<seed>[_<revision>]. Empty for the first run.
-  revision: ""
+  revision: "class_disjoint_v5"
 
 inputs:
   cnn_config: src/v1_fashion_mnist/component/configs/cnn_baseline.yaml   # training recipe and Fashion-MNIST folder
@@ -26,19 +26,22 @@ paths:
   output_root: ./outputs/v1_fashion_mnist/p3_novelty_detection/held_out_class_novelty
 
 protocol:
-  document: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL.md
+  document: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V5.md
 
 splits:
   # Drawn once with numpy default_rng(generation_seed); the code re-draws them and stops if they differ.
+  strategy: class_disjoint
+  partition_seed: 2027
+  model_selection_fraction: 0.5
   generation_seed: 2026
-  unknown_per_split: 4
-  count: 5
+  unknown_per_split: 2
+  count: 2
+  known_classes:
+    - [0, 1, 9]
+    - [2, 3, 5]
   unknown_digits:
-    - [0, 1, 5, 6]
-    - [2, 3, 5, 8]
-    - [1, 5, 6, 7]
-    - [2, 5, 6, 8]
-    - [0, 4, 5, 8]
+    - [6, 8]
+    - [4, 7]
 
 training:
   seed: 42           # the Phase 1 training seed, for every split
@@ -56,7 +59,7 @@ scores:
 statistics:
   bootstrap_resamples: 2000   # stratified paired bootstrap within a split (Phase 3)
   bootstrap_seed: 42
-  confidence: 0.95            # t-interval over the 5 splits (4 degrees of freedom)
+  confidence: 0.95            # conditional paired stratified bootstrap interval
   auroc_margin: 0.01          # the project's "competitive" margin (Proposal RQ4)
   null_iterations: 1000       # label-shuffle control for the QE AUROC
   null_seed: 42

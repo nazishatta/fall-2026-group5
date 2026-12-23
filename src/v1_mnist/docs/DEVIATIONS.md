@@ -446,3 +446,9 @@ same saved inputs under a new run ID; the original folders were not changed.
   read that run's `qe_summary.json` through it; the figure run has its own config.
 - The report copies are taken by hand from these runs' `pdf/` folders; each caption
   names its source run.
+
+### Phase 3 held-out-class evaluation revision (Issue #71)
+
+Recorded: 2026-12-22.
+
+Two class-disjoint splits: known [0,1,9], unknown [6,8]; known [2,3,5], unknown [4,7]. Generation seed 2026; partition seed 2027. Separate training, selection and evaluation samples. Paired class-stratified bootstrap intervals conditional on fixed classes and fitted models. Revised H1 decision rule. Reduced known-class counts limit historical comparability. Revision class_disjoint_v5. Original protocol and historical results preserved. Targeted tests: 25 passed, 1 skipped; Ruff clean before protocol reference update. Full verification and reruns pending. Results: [TBD].
