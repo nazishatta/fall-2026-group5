@@ -27,7 +27,6 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.ood_adapte
     svhn_test_loader,
 )
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     network_input,
     resolve_device,
 )
@@ -83,7 +82,7 @@ def run_extraction(settings: AblationSettings) -> None:
     check_frozen_files(settings)
     device = resolve_device(settings.device)
     state = torch.load(settings.checkpoint, map_location="cpu", weights_only=True)
-    model = load_model(state, settings.num_classes, device, model=settings.model)
+    model = settings.model.load(state, settings.num_classes, device)
     layer_dims = {layer: settings.model.model.layer_dims[layer] for layer in settings.layers}
     reference = settings.reference_layer
     difference_key = f"{reference}_max_abs_difference"

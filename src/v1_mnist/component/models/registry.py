@@ -61,7 +61,7 @@ def model_setup(config: Any) -> ModelSetup:
 def unnamed_model_setup(channels: int, image_size: int) -> ModelSetup:
     """LeNet-5, for callers written before the config named the model.
 
-    Temporary: delete it (and the ``None`` defaults in ``utils/cnn_retraining.py``) once every step
-    passes the ``ModelSetup`` of its config.
+    Temporary: Phase 3 still needs it. Then delete it with ``load_model`` in ``utils/cnn_retraining.py``,
+    and make ``TrainSettings.model`` in ``utils/retraining_settings.py`` required.
     """
     return ModelSetup(MODELS["LeNet5"], InputSpec(channels, image_size))

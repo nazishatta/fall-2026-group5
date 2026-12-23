@@ -92,8 +92,11 @@ def test_the_check_stage_halves_records_every_attempt_and_hands_the_ranges_to_tr
     import numpy as np
     import torch
 
+    from src.v1_mnist.component.models.interface import InputSpec, ModelSetup
+    from src.v1_mnist.component.models.registry import get_model
     from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.lenet5 import LeNet5
     from src.v1_mnist.component.p4_guided_retraining.targeted_augmentation import augmentation_check
+    from src.v1_mnist.component.utils.retraining_settings import TrainSettings
     from src.v1_mnist.tests.p4_guided_retraining.synthetic_data import NUM_CLASSES, make_data
 
     data = make_data()
@@ -109,7 +112,8 @@ def test_the_check_stage_halves_records_every_attempt_and_hands_the_ranges_to_tr
         options={"transforms": _transforms(MNIST), "copies_per_image": 3,
                  "transform_check": {"max_accuracy_drop": 0.05, "max_halvings": 2}},
         output_dir=tmp_path / "run", run_id="test_run", cnn_checkpoint=checkpoint, device="cpu", seeds=[1],
-        train=SimpleNamespace(num_classes=NUM_CLASSES, in_channels=1, image_size=28),
+        train=TrainSettings(epochs=1, lr=0.001, weight_decay=0.0, step_size=1, gamma=0.1, batch_size=8,
+                            num_classes=NUM_CLASSES, model=ModelSetup(get_model("LeNet5"), InputSpec(1, 28))),
     )
     result = augmentation_check.run_check(settings, data)
     assert [a["halvings"] for a in result["attempts"]] == [0, 1, 2]

@@ -41,7 +41,7 @@ Shared by every step:
 | [`configs/`](configs/README.md) | Every setting, as YAML (one line per file in its README) |
 | [`utils/`](utils/README.md) | Shared helpers: config loading, logging, run IDs and SHA-256 checks, SOM loading, statistics, figures, the hotspot rule, the Phase 4 retraining code |
 
-Dataset and model facts (number of classes, embedding size, layer name, names used in figure titles and file names) are set once in `configs/base.yaml` under `dataset:` and `model:`. The Phase 2 code reads them through `utils/dataset_info.py` instead of hard-coding MNIST values. Phases 1 and 2 and the shared code get the network itself through `models/`.
+Dataset and model facts (number of classes, embedding size, layer name, names used in figure titles and file names) are set once in `configs/base.yaml` under `dataset:` and `model:`. The Phase 2 code reads them through `utils/dataset_info.py` instead of hard-coding MNIST values. Phases 1, 2 and 4 and the shared code get the network itself through `models/`.
 
 ## Adding code for a new step
 

@@ -21,7 +21,6 @@ import numpy as np
 import torch
 
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     predict,
     resolve_device,
     train_cnn,
@@ -56,8 +55,7 @@ def run_arm_seed(
     checkpoint = settings.checkpoint_path(arm.name, seed)
     torch.save(result.best_state, checkpoint)
 
-    model = load_model(result.best_state, settings.train.num_classes, device,
-                       settings.train.in_channels, settings.train.image_size, settings.train.model)
+    model = settings.train.setup.load(result.best_state, settings.train.num_classes, device)
     val_pred, val_conf = predict(model, data.val.images, device)
     np.savez_compressed(settings.prediction_path(arm.name, seed, "val"), pred=val_pred, confidence=val_conf)
 

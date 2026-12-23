@@ -79,7 +79,7 @@ The runners hold no dataset. The dataset comes from the folder of configs: every
 
 A new dataset needs a config folder with its own `base.yaml` (and, if torchvision has not got it yet, one entry in `utils/image_datasets.py`). For Phase 3 and later, that folder also needs its own `phase3_shared_provenance.yaml` (its checkpoint, embeddings and outside-set file, with their SHA-256): every Phase 3 script checks its inputs against the manifest in its own config folder, so a dataset can never be checked against another dataset's files. Result files and keys that MNIST names after itself (`qe_mnist_val_scores.npy`, `"mnist_validation"`) are named after the dataset (`utils/in_distribution.py`), so MNIST's own names are unchanged.
 
-The model works the same way: `model.architecture` in `base.yaml` names one of the models in [`component/models/`](../models/README.md), and `model.short_name` names its results folder. Phases 1 and 2 use whatever model is named there.
+The model works the same way: `model.architecture` in `base.yaml` names one of the models in [`component/models/`](../models/README.md), and `model.short_name` names its results folder. Phases 1, 2 and 4 use whatever model is named there; Phase 3 still expects LeNet-5.
 
 ## Options every runner has
 

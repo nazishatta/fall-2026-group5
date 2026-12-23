@@ -36,4 +36,4 @@ Give the network plain images with pixels in 0..1. It prepares each batch itself
 2. Add it to `MODELS` in `registry.py`.
 3. Name it in a `base.yaml`: `model.architecture`, `short_name`, `feature_layer`, `feature_dim`, `pretrained` and `input`. The layer and its size must agree with the model's file; the code checks this.
 
-`unnamed_model_setup` in `registry.py` is temporary. It gives LeNet-5 to the steps that do not pass their config's model yet (Phases 3 and 4), and is deleted when they do.
+`unnamed_model_setup` in `registry.py` is temporary. It gives LeNet-5 to the one phase that does not pass its config's model yet (Phase 3), and is deleted when it does, together with `load_model` in `utils/cnn_retraining.py` and `relu_logits` in Phase 4's `scoring.py`.

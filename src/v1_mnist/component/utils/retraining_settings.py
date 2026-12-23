@@ -11,7 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from src.v1_mnist.component.models.interface import ModelSetup
-from src.v1_mnist.component.models.registry import model_setup
+from src.v1_mnist.component.models.registry import model_setup, unnamed_model_setup
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import (
     DEFAULT_CONFIG,
     load_pool_settings,
@@ -39,7 +39,12 @@ class TrainSettings:
     num_classes: int
     in_channels: int = 1     # network input; MNIST and Fashion-MNIST are grey
     image_size: int = 28
-    model: ModelSetup | None = None   # the network and its input; None: LeNet-5 (see cnn_retraining.py)
+    model: ModelSetup | None = None   # the network and its input, from the config
+
+    @property
+    def setup(self) -> ModelSetup:
+        """The network to train; LeNet-5 for callers that do not pass their config's model yet."""
+        return self.model or unnamed_model_setup(self.in_channels, self.image_size)
 
 
 @dataclass(frozen=True)

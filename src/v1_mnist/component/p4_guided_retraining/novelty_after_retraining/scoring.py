@@ -30,7 +30,10 @@ TARGET_TPR = 0.95
 
 
 def relu_logits(features: np.ndarray, fc3_weight: np.ndarray, fc3_bias: np.ndarray) -> np.ndarray:
-    """Logits from fc2 activations: the frozen LeNet-5 applies ReLU, then fc3 (as in Phase 3)."""
+    """Logits of LeNet-5 from its fc2 activations: ReLU, then fc3.
+
+    Temporary: Phase 3 still uses it. ``ModelSetup.scores_from_embeddings`` does this for any model.
+    """
     return np.maximum(features, 0.0).astype(np.float64) @ fc3_weight.T.astype(np.float64) + fc3_bias
 
 

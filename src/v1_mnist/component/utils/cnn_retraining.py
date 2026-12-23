@@ -17,7 +17,6 @@ import numpy as np
 import torch
 from torch import nn
 
-from src.v1_mnist.component.models.interface import ModelSetup
 from src.v1_mnist.component.models.registry import unnamed_model_setup
 from src.v1_mnist.component.utils.config import set_seed
 from src.v1_mnist.component.utils.retraining_plans import EpochIndices
@@ -76,33 +75,34 @@ def train_cnn(
     seed: int,
     device: torch.device,
 ) -> TrainResult:
-    """Train one network (``settings.model``). ``epoch_indices(e)`` lists the training rows used in epoch ``e`` (0-based).
+    """Train one network (``settings.setup``). ``epoch_indices(e)`` lists the training rows used in epoch ``e`` (0-based).
+
+    The training images stay in main memory; only the current batch is on ``device``.
 
     Every epoch records the validation accuracy overall and, when ``val_in_hotspot`` is given, in the
     hotspot images and on all other images, so instability or forgetting on the easy images shows up
     during training. Without hotspots (``None``) only the overall validation accuracy is recorded."""
     set_seed(seed)
     rng = np.random.default_rng(seed)
-    setup = settings.model or unnamed_model_setup(settings.in_channels, settings.image_size)
-    model = setup.build(settings.num_classes).to(device)
+    model = settings.setup.build(settings.num_classes).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings.lr, weight_decay=settings.weight_decay)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=settings.step_size, gamma=settings.gamma)
     criterion = nn.CrossEntropyLoss()
 
-    x_all = network_input(train_x).to(device)
-    y_all = torch.as_tensor(train_y, dtype=torch.long).to(device)
+    x_all = network_input(train_x)
+    y_all = torch.as_tensor(train_y, dtype=torch.long)
 
     best_state: dict[str, torch.Tensor] = {}
     best_acc, best_epoch = -1.0, -1
     history: list[dict[str, Any]] = []
     for epoch in range(settings.epochs):
         rows = np.asarray(epoch_indices(epoch), dtype=np.int64)
-        order = torch.as_tensor(rng.permutation(rows)).to(device)
+        order = torch.as_tensor(rng.permutation(rows))
         model.train()
         loss_sum, correct = 0.0, 0
         for start in range(0, len(order), settings.batch_size):
             batch = order[start:start + settings.batch_size]
-            inputs, targets = x_all[batch], y_all[batch]
+            inputs, targets = x_all[batch].to(device), y_all[batch].to(device)
             optimizer.zero_grad()
             outputs = model(inputs)
             loss = criterion(outputs, targets)
@@ -136,12 +136,10 @@ def train_cnn(
 
 def load_model(
     state: dict[str, torch.Tensor], num_classes: int, device: torch.device,
-    in_channels: int = 1, image_size: int = 28, model: ModelSetup | None = None,
+    in_channels: int = 1, image_size: int = 28,
 ) -> nn.Module:
-    """A network holding saved weights, ready for evaluation.
+    """A LeNet-5 holding saved weights, ready for evaluation (grey 28 x 28 input unless told otherwise).
 
-    Pass ``model`` (the config's ``ModelSetup``). Without it the network is a LeNet-5 for
-    ``in_channels`` and ``image_size``, as before the config named the model.
+    Temporary, for callers written before the config named the model. Use ``ModelSetup.load`` instead.
     """
-    setup = model or unnamed_model_setup(in_channels, image_size)
-    return setup.load(state, num_classes, device)
+    return unnamed_model_setup(in_channels, image_size).load(state, num_classes, device)

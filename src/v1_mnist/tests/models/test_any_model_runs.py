@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from types import MappingProxyType
 
 import numpy as np
 import pytest
@@ -13,11 +12,6 @@ import yaml
 torch = pytest.importorskip("torch")
 
 from src.v1_mnist.component.models import registry  # noqa: E402
-from src.v1_mnist.component.models.interface import (  # noqa: E402
-    ImageModel,
-    InputSpec,
-    ModelSetup,
-)
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training import (  # noqa: E402
     extract_embeddings,
     train_baseline,
@@ -27,41 +21,10 @@ from src.v1_mnist.component.p1_model_training_baseline.data_pipeline import (  #
 )
 from src.v1_mnist.component.utils.cnn_retraining import predict, train_cnn  # noqa: E402
 from src.v1_mnist.component.utils.retraining_settings import TrainSettings  # noqa: E402
+from src.v1_mnist.tests.models.tiny_model import TINY_SETUP, TinyModel  # noqa: E402
 
 CLASSES, IMAGES, SIZE = 3, 60, 28
 CPU = torch.device("cpu")
-
-
-class TinyNetwork(torch.nn.Module):
-    """One convolution, global pooling and a linear layer; it accepts only 3 x 40 x 40 images."""
-
-    def __init__(self, num_classes: int) -> None:
-        """Build the layers."""
-        super().__init__()
-        self.conv = torch.nn.Conv2d(3, 6, 3)
-        self.pool = torch.nn.AdaptiveAvgPool2d(1)
-        self.classifier = torch.nn.Linear(6, num_classes)
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        """Class scores; stops if the images were not prepared."""
-        assert tuple(x.shape[1:]) == (3, 40, 40)
-        return self.classifier(self.pool(self.conv(x)).flatten(1))
-
-
-class TinyModel(ImageModel):
-    """The four answers for the tiny network."""
-
-    architecture = "Tiny"
-    embedding_layer = "pool"
-    layer_dims = MappingProxyType({"pool": 6})
-
-    def build_network(self, num_classes: int, input_spec: InputSpec, pretrained: bool) -> torch.nn.Module:
-        """A new tiny network."""
-        return TinyNetwork(num_classes)
-
-    def head(self, network: torch.nn.Module) -> torch.nn.Module:
-        """The last linear layer."""
-        return network.classifier
 
 
 @pytest.fixture
@@ -115,12 +78,11 @@ def test_extraction_stops_if_the_splits_miss_images(config_path: Path) -> None:
 
 def test_shared_trainer_uses_the_model_in_its_settings() -> None:
     """Check that the retraining code trains and predicts with the model it is given."""
-    setup = ModelSetup(TinyModel(), InputSpec(3, 40, (0.5,) * 3, (0.25,) * 3))
     settings = TrainSettings(epochs=1, lr=0.01, weight_decay=0.0, step_size=1, gamma=0.1, batch_size=8,
-                             num_classes=CLASSES, model=setup)
+                             num_classes=CLASSES, model=TINY_SETUP)
     x = np.random.default_rng(2).random((24, SIZE, SIZE)).astype(np.float32)
     y = np.arange(24) % CLASSES
     result = train_cnn(x, y, x, y, None, lambda _epoch: np.arange(24), settings, seed=1, device=CPU)
     assert "classifier.weight" in result.best_state
-    predictions, _confidence = predict(setup.load(result.best_state, CLASSES, CPU), x, CPU)
+    predictions, _confidence = predict(TINY_SETUP.load(result.best_state, CLASSES, CPU), x, CPU)
     assert float(np.mean(predictions == y)) == pytest.approx(result.best_val_accuracy)

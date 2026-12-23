@@ -106,6 +106,10 @@ def load_reanalysis_settings(config_path: str | Path | None, repo_root: Path) ->
         if first not in arms or second not in arms:
             raise ValueError(f"Pair ({first}, {second}) uses an arm that is not in cells.arms.")
 
+    layer, embedding_layer = str(raw["extraction"]["layer"]), retraining.train.setup.embedding_layer
+    if layer != embedding_layer:
+        raise ValueError(f"extraction.layer is {layer}, but the Phase 1 embeddings come from {embedding_layer}.")
+
     revision = raw["run"].get("revision") or ""
     run_id = f"{raw['run']['name']}_{retraining.analysis.selected_model}" + (f"_{revision}" if revision else "")
     som, ana = som_raw["som"], som_raw["analysis"]
@@ -130,7 +134,7 @@ def load_reanalysis_settings(config_path: str | Path | None, repo_root: Path) ->
         arms=arms,
         seeds=seeds,
         reference=str(raw["cells"]["reference"]),
-        layer=str(raw["extraction"]["layer"]),
+        layer=layer,
         batch_size=int(raw["extraction"]["batch_size"]),
         device=str(raw["extraction"]["device"]),
         min_agreement=float(raw["extraction"]["min_prediction_agreement"]),
