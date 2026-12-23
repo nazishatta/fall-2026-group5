@@ -53,7 +53,8 @@ The steps are done in this order. Steps 1 and 2 can run at the same time.
 
 | Step | Phase                           | What we do                                                                                                                                                               | Owner                                                   |
 | ---- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
-| 0    | All                             | Group the results by model, `outputs/<study>/<model>/<phase>/<step>/`, and give each model and dataset its own report folder                                             | Fyrooz                                                  |
+| 0a   | All                             | Group the results by model: `outputs/<study>/<model>/<phase>/<step>/`                                                                                                    | Fyrooz                                                  |
+| 0b   | Report and paper                | Reorganize the reports: add one report folder for each new model and dataset, and add `Updated_results_1/` for the sections of the final report that new results change  | Fyrooz                                                  |
 | 1    | 2: SOM Training & Visualization | Fix the hotspot statistics: measure each validation image once, with hotspots chosen without it, and give an interval over the images                                    | Fyrooz                                                  |
 | 2    | 3: Novelty Detection            | Fix the held-out-class statistics: use class splits that are independent of each other                                                                                   | Nazish                                                  |
 | 3    | 4: Guided Retraining            | Redesign the curriculum experiment: one arm changes only the order of the images, one arm only leaves images out                                                         | Fyrooz                                                  |
@@ -110,9 +111,9 @@ These are decided on validation data, or before training starts, and recorded in
 
 ## 7. Risks
 
-| Risk                                                                 | What we do about it                                                                                      |
-| -------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Pretrained and from-scratch models are not directly comparable       | State it as a limitation; compare each model with its own baselines, not only with the other models       |
-| Larger models need more memory and time                              | Load images in batches; run on AWS; make a short trial run before each full run                           |
-| Changing the shared code could change the LeNet-5 results            | Compare the LeNet-5 results before and after, in a separate pull request, before adding any new model      |
-| The SOM may again not beat simple baselines                          | Report it as it is, and show what the map adds as an explanation                                          |
+| Risk                                                           | What we do about it                                                                                   |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Pretrained and from-scratch models are not directly comparable | State it as a limitation; compare each model with its own baselines, not only with the other models   |
+| Larger models need more memory and time                        | Load images in batches; run on AWS; make a short trial run before each full run                       |
+| Changing the shared code could change the LeNet-5 results      | Compare the LeNet-5 results before and after, in a separate pull request, before adding any new model |
+| The SOM may again not beat simple baselines                    | Report it as it is, and show what the map adds as an explanation                                      |
