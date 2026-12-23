@@ -15,6 +15,7 @@
                                     ORDER below)
            held_out_class_novelty   (study_steps.py)
   Phase 4  guided_retraining        pools, transform check, both experiments (study_steps.py)
+           curriculum_order_exclusion   order and exclusion apart (study_steps.py)
            guided_retraining_test   the single test pass and everything after it (study_steps.py)
 
 By default it starts at som_nnsom_training: data_pipeline and cnn_baseline_training

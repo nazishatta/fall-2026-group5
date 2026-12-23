@@ -7,6 +7,7 @@ One runner per Phase 4 step, named after the step folder it runs (`run_<step>.py
 | File | What it is |
 |---|---|
 | `run_curriculum_comparison.py` ▶ | Curriculum comparison (Phase 4, hard example mining): standard training against curricula. |
+| `run_curriculum_order_exclusion.py` ▶ | Curriculum learning, order and exclusion apart (Phase 4, hard example mining): each arm changes one thing. |
 | `run_hard_example_mining.py` ▶ | Hard example mining (Phase 4): which training images are hard, before any retraining. |
 | `run_novelty_after_retraining.py` ▶ | Novelty detection after retraining (Phase 4): Phase 3's novelty scores on the retrained networks. |
 | `run_protocol_stamp.py` ▶ | Freeze the retraining protocol (run once, after every open item in the protocol is filled). |

@@ -10,6 +10,7 @@
                                      where the dataset's protocol states them)
            held_out_class_novelty    one network and map per held-out split, then the comparison
   Phase 4  guided_retraining         pools, transform check, both experiments trained and summarised
+           curriculum_order_exclusion  curriculum learning with one arm per change: order only, exclusion only
            guided_retraining_test    the single test pass, breakdown, SOM re-analysis, novelty after retraining
 
 Every step reads its configs from the dataset's config folder (``--config-dir``); a step whose
@@ -205,6 +206,20 @@ def _guided_retraining(d: str) -> list[Step]:
     ]
 
 
+def _order_exclusion_results(d: str) -> list[Path]:
+    """Result files of the order-and-exclusion experiment."""
+    from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.order_and_exclusion.settings import (
+        load_order_exclusion_settings,
+    )
+    return [load_order_exclusion_settings(f"{d}/curriculum_order_exclusion.yaml", REPO_ROOT).results_path]
+
+
+def _curriculum_order_exclusion(d: str) -> list[Step]:
+    """Pipeline steps of the order-and-exclusion experiment (the test split is not read)."""
+    return _staged("curriculum_order_exclusion", P4 / "run_curriculum_order_exclusion.py",
+                   f"{d}/curriculum_order_exclusion.yaml", ("train", "summary"))
+
+
 def _test_pass_markers(d: str, section: str) -> dict[str, Path | None]:
     """Completion markers of the test pass and its breakdown for one retraining experiment."""
     folder = _marker(lambda: _experiment(d, section).output_dir)
@@ -350,6 +365,8 @@ LATER_STUDY_STEPS = (
     StudyStep("novelty_statements", ("novelty_statements.yaml",), _novelty_statements, _statements_results),
     StudyStep("held_out_class_novelty", ("held_out_class_novelty.yaml",), _held_out_class_novelty, _held_out_results),
     StudyStep("guided_retraining", ("retraining.yaml",), _guided_retraining, _retraining_results),
+    StudyStep("curriculum_order_exclusion", ("retraining.yaml", "curriculum_order_exclusion.yaml"),
+              _curriculum_order_exclusion, _order_exclusion_results),
     StudyStep("guided_retraining_test",
               ("retraining.yaml", "som_reanalysis.yaml", "novelty_after_retraining.yaml"), _guided_retraining_test,
               _test_results),

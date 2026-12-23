@@ -1,0 +1,48 @@
+# ==============================================================================
+# Curriculum learning, order and exclusion apart (Phase 4: guided retraining, hard example mining)
+# Each arm changes one thing against standard training: the order of the images, or which images are used.
+# Every arm shows the same number of images per epoch. Rules, written before running:
+# src/v1_mnist/docs/p4_guided_retraining/hard_example_mining/CURRICULUM_ORDER_EXCLUSION_PROTOCOL.md
+# Training and validation images only; this step has no test stage. The pools, the training recipe, the
+# seeds and the schedule come from the retraining config below, which is frozen and is not changed.
+# ==============================================================================
+
+run:
+  name: curriculum_order_exclusion
+  # Run folder: <name>_<selected SOM run ID>[_<revision>]. Leave the revision empty for the first run.
+  # Set a new one (r2, r3, ...) for every new or changed run: results are never overwritten.
+  revision: ""
+  # exploratory: this dataset's curriculum results were known before the rules were written.
+  # pre_specified: the rules were committed before any curriculum result of this dataset was seen.
+  status: exploratory
+
+inputs:
+  retraining_config: src/v1_mnist/component/configs/retraining.yaml
+
+paths:
+  output_root: ./outputs/v1_mnist/p4_guided_retraining/hard_example_mining
+
+protocol:
+  document: src/v1_mnist/docs/p4_guided_retraining/hard_example_mining/CURRICULUM_ORDER_EXCLUSION_PROTOCOL.md
+
+# Fixed in advance in the protocol: do not change.
+# order_only: every image is used equally often in total; the pool's images are shown less early, more late.
+# exclusion_only: the images the schedule never reaches are left out of every epoch; normal order.
+# pool random: the same with random images of the same number and class mix (the control).
+arms:
+  - {name: standard, kind: standard}
+  - {name: order_only, kind: order_only, pool: som, schedule: proposal}
+  - {name: exclusion_only, kind: exclusion_only, pool: som, schedule: proposal}
+  - {name: order_only_random, kind: order_only, pool: random, schedule: proposal}
+  - {name: exclusion_only_random, kind: exclusion_only, pool: random, schedule: proposal}
+
+comparisons:
+  alpha: 0.05        # shared equally by the main comparisons (Bonferroni)
+  main:              # first arm minus second arm
+    - [order_only, standard]
+    - [exclusion_only, standard]
+  secondary:
+    - [order_only, order_only_random]
+    - [exclusion_only, exclusion_only_random]
+    - [order_only_random, standard]
+    - [exclusion_only_random, standard]
