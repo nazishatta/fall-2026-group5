@@ -15,6 +15,7 @@ Each made from the MNIST config of the same name with only the dataset-specific 
 | `som_optuna.yaml` | Phase 2: Optuna tuning of every grid and its 5-seed confirmation |
 | `grid_comparison.yaml` | Phase 2: the pre-registered 10x10 / 15x15 / 20x20 grid comparison (MNIST's rules, unchanged) |
 | `error_pattern_baselines.yaml`, `error_detector_budget.yaml` | Phase 2: the SOM's error cells against other error detectors |
+| `hotspot_cross_fitting.yaml` | Phase 2: hotspot concentration with every validation image measured once, and its interval (MNIST's rules, unchanged) |
 | `feature_layer_ablation.yaml` | Phase 2: SOMs on fc1 and fc2, 5 SOM seeds |
 
 ## Phase 3
