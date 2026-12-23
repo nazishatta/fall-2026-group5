@@ -2,7 +2,7 @@
 
 Proposal step: Cluster Analysis. Finds the best-matching neuron of every image, then measures how pure each neuron is (one digit or many), its entropy, and the class-neuron intersection. A label-shuffle control (1,000 shuffles) shows the purity is far above chance. Draws the class maps, purity map and confusion overlay.
 
-Runner: `pipeline/p2_som_training_visualization/run_cluster_analysis.py`. Results: `outputs/v1_mnist/p2_som_training_visualization/cluster_analysis/`.
+Runner: `pipeline/p2_som_training_visualization/run_cluster_analysis.py`. Results: `outputs/v1_mnist/lenet5/p2_som_training_visualization/cluster_analysis/`.
 
 ## Files
 

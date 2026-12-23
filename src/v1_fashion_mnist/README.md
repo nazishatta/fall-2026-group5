@@ -4,7 +4,7 @@ The same pipeline as the MNIST study, run on Fashion-MNIST (70,000 grayscale 28x
 
 | Folder | What it holds |
 |---|---|
-| [`component/configs/`](component/configs/README.md) | settings for every step; `base.yaml` sends every result to `outputs/v1_fashion_mnist/` |
+| [`component/configs/`](component/configs/README.md) | settings for every step; `base.yaml` sends every result to `outputs/v1_fashion_mnist/lenet5/` |
 | [`component/pipeline/`](component/pipeline/README.md) | the runner, one subfolder per phase |
 | `component/p1_...` to `component/p4_...` | one folder per step, pointing to the shared code in `src/v1_mnist/component/` |
 | [`docs/`](docs/README.md) | one protocol per phase (written before any run), `DEVIATIONS.md` and results notes |

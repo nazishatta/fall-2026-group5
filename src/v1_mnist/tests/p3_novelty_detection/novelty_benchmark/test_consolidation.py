@@ -5,16 +5,16 @@ import json
 from pathlib import Path
 
 import pytest
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.consolidate_phase3_evidence import (
     CONFIG_PATH,
     consolidate,
     settings_from_config,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 
 ROOT = Path(__file__).resolve().parents[5]
-SETTINGS = settings_from_config(yaml.safe_load((ROOT / CONFIG_PATH).read_text(encoding="utf-8")))
+SETTINGS = settings_from_config(read_yaml(ROOT / CONFIG_PATH))
 HISTORICAL = SETTINGS["historical"]
 ADDITIONAL = SETTINGS["additional"]
 PAIRED = SETTINGS["paired_source"]
@@ -107,7 +107,7 @@ def test_consolidation_accepts_alternative_source_paths(
 
 def test_config_matches_the_recorded_consolidation_run() -> None:
     """The config holds the same sources the existing consolidated run recorded."""
-    config = yaml.safe_load((ROOT / CONFIG_PATH).read_text(encoding="utf-8"))
+    config = read_yaml(ROOT / CONFIG_PATH)
     recorded = json.loads(
         (ROOT / config["output_root"] / config["run_id"] / "phase3_consolidation_provenance.json").read_text(
             encoding="utf-8"

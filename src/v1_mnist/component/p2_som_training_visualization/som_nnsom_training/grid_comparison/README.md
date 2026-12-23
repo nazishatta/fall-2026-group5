@@ -2,7 +2,7 @@
 
 The pre-registered comparison of the 10x10, 15x15 and 20x20 maps: do their cells predict which validation images the CNN gets wrong, on images not used to estimate the cells' error rates? Primary: 20x20 minus 15x15; secondary: average precision, a low-confidence target, and 15x15 minus 10x10; exploratory (added 2026-11-21, after the MNIST result): 20x20 minus 10x10.
 
-Runner: `pipeline/p2_som_training_visualization/run_grid_comparison.py` (`--stage tune`, `choose`, `boot`, `analyze`, `figure`, or `all`; MNIST also `verify_saved`, `verify_retrain`). Config: `configs/grid_comparison.yaml`. Rules: `docs/p2_som_training_visualization/som_nnsom_training/PREREGISTRATION_grid_comparison.md`. Results: `outputs/v1_mnist/p2_som_training_visualization/grid_comparison/`.
+Runner: `pipeline/p2_som_training_visualization/run_grid_comparison.py` (`--stage tune`, `choose`, `boot`, `analyze`, `figure`, or `all`; MNIST also `verify_saved`, `verify_retrain`). Config: `configs/grid_comparison.yaml`. Rules: `docs/p2_som_training_visualization/som_nnsom_training/PREREGISTRATION_grid_comparison.md`. Results: `outputs/v1_mnist/lenet5/p2_som_training_visualization/grid_comparison/`.
 
 The code was first run on 2026-10-06 outside the repository and brought in on 2026-11-21 with its maths unchanged. On the original run's 30 saved maps it gives the original's numbers exactly (102 numbers, largest difference 0).
 

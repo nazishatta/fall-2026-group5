@@ -11,6 +11,9 @@
   importable names; order lives in a runner or a list, not in file names).
 - Component code writes no random seed as a number; seeds come from the
   configs (project rule: set and record random seeds, no hard-coded settings).
+- Results are grouped by model: outputs/<study>/<model>/<phase>/..., never a phase
+  folder directly under the study; component code reads configs only through
+  utils/config_files.py, which adds the model folder to their output paths.
 - Every Phase 3 run folder has a row in run_manifest.csv naming the script and
   config that wrote it; where a result stores its config's SHA-256, today's config
   still has it (every output traces to its code).
@@ -70,6 +73,24 @@ def test_outputs_keep_only_small_metrics_and_pointers() -> None:
             too_big.append(path)
     assert not wrong_type, f"Generated files tracked under outputs/ (keep them out of git): {wrong_type}"
     assert not too_big, f"Tracked outputs/ files over 1 MB (track them with DVC instead): {too_big}"
+
+
+def test_results_sit_in_a_model_folder() -> None:
+    """Check that no phase folder sits directly under a study (outputs/<study>/<model>/<phase>/...)."""
+    phase = re.compile(r"^outputs/v\d+_\w+/p\d+_")
+    misplaced = [p for p in tracked_files() if phase.match(p)]
+    assert not misplaced, f"Results outside a model folder: {misplaced[:5]}"
+
+
+def test_configs_are_read_only_through_config_files() -> None:
+    """Check that only utils/config_files.py parses YAML, so every output path gets its model folder."""
+    component = REPO_ROOT / "src" / "v1_mnist" / "component"
+    offenders = [
+        path.relative_to(REPO_ROOT).as_posix()
+        for path in component.rglob("*.py")
+        if path.name != "config_files.py" and re.search(r"^\s*(?:import|from) yaml\b", path.read_text(encoding="utf-8"), re.M)
+    ]
+    assert not offenders, f"Read configs with config_files.read_yaml, not yaml: {offenders}"
 
 
 def test_no_raster_or_svg_figures_in_git() -> None:
@@ -151,8 +172,8 @@ class Phase3Outputs:
         return self.outputs / "run_manifest.csv"
 
 
-MNIST_P3 = Phase3Outputs("mnist", REPO_ROOT / "outputs/v1_mnist/p3_novelty_detection", COMPONENT / "configs")
-FASHION_P3 = Phase3Outputs("fashion_mnist", REPO_ROOT / "outputs/v1_fashion_mnist/p3_novelty_detection",
+MNIST_P3 = Phase3Outputs("mnist", REPO_ROOT / "outputs/v1_mnist/lenet5/p3_novelty_detection", COMPONENT / "configs")
+FASHION_P3 = Phase3Outputs("fashion_mnist", REPO_ROOT / "outputs/v1_fashion_mnist/lenet5/p3_novelty_detection",
                            REPO_ROOT / "src/v1_fashion_mnist/component/configs")
 DATASETS = pytest.mark.parametrize("dataset", [MNIST_P3, FASHION_P3], ids=lambda d: d.name)
 # Kept for the MNIST-only test below.

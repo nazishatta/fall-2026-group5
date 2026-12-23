@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 from numpy.typing import NDArray
 
 from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.svhn_som_overlay import (
@@ -26,6 +25,7 @@ from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.svhn_som_over
     svhn_neuron_summary,
     top_missed_neurons,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import InDistribution, in_distribution
 from src.v1_mnist.component.utils.logging import get_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -44,7 +44,7 @@ def repo_path(value: str) -> Path:
 
 def read_config(config_path: Path) -> dict[str, Any]:
     """Load the config and reject unsafe run IDs."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     run_id = config.get("run_id")
     check_run_id(run_id)
     if int(config["min_validation_hits"]) < 1 or int(config["top_missed_neurons"]) < 1:

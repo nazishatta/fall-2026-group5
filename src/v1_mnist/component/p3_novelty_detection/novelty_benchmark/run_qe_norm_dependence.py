@@ -17,11 +17,11 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.qe_norm_dependence import (
     analyze,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.file_hash import sha256_file
 from src.v1_mnist.component.utils.in_distribution import InDistribution, in_distribution
 from src.v1_mnist.component.utils.logging import get_logger
@@ -41,7 +41,7 @@ def repo_path(value: str) -> Path:
 
 def read_config(config_path: Path) -> dict[str, Any]:
     """Load the config and reject unsafe run IDs or invalid settings."""
-    config = yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     check_run_id(config.get("run_id"))
     low, high = (float(value) for value in config["norm_matched_band"])
     if not 0 <= low < high <= 100:

@@ -5,11 +5,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-import yaml
 
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import (
     resolve_path,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.retraining_settings import (
     ExperimentSettings,
     load_experiment_settings,
@@ -85,12 +85,12 @@ def embeddings_folder(settings: ReanalysisSettings, cell: str) -> Path:
 def load_reanalysis_settings(config_path: str | Path | None, repo_root: Path) -> ReanalysisSettings:
     """Read the configs and check the cell list against the retraining run."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     retraining = load_experiment_settings(
         raw["inputs"]["retraining_section"], raw["inputs"]["retraining_config"], repo_root
     )
-    som_raw = yaml.safe_load(retraining.analysis.config_path.read_text(encoding="utf-8"))
-    retr_raw = yaml.safe_load(retraining.config_path.read_text(encoding="utf-8"))
+    som_raw = read_yaml(retraining.analysis.config_path)
+    retr_raw = read_yaml(retraining.config_path)
 
     arms = tuple(str(a) for a in raw["cells"]["arms"])
     seeds = tuple(int(s) for s in raw["cells"]["seeds"])

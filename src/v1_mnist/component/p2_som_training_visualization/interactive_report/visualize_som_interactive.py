@@ -8,7 +8,7 @@ This is the only file you need to run. It wires together the modules in
 
 The report is written to (path relative to the repo root):
 
-    outputs/v1_mnist/p2_som_training_visualization/interactive_report/interactive_report.html
+    outputs/v1_mnist/lenet5/p2_som_training_visualization/interactive_report/interactive_report.html
 
 (the folder is ``paths.interactive_report_dir`` in the SOM config).
 

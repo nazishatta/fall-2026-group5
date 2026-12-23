@@ -13,7 +13,6 @@ from typing import Any
 
 import numpy as np
 import torch
-import yaml
 from sklearn.preprocessing import StandardScaler
 
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.extractor import (
@@ -32,6 +31,7 @@ from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.run_qe_ood
     prepare,
     read_settings,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import setup_logger
 from src.v1_mnist.component.utils.shared_provenance import (
@@ -71,7 +71,7 @@ def scaled_embeddings(
 def run(config_path: Path) -> Path:
     """Run exactly once with a new ID, preserving historical outputs."""
     config_path = config_path.resolve()
-    settings: dict[str, Any] = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    settings: dict[str, Any] = read_yaml(config_path)
     dataset = in_distribution(config_path)
     verify_shared_inputs(
         settings["inputs"],

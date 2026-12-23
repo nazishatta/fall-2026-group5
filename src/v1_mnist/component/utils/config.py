@@ -8,7 +8,8 @@ import random
 from types import SimpleNamespace
 from typing import Any
 import numpy as np
-import yaml
+
+from src.v1_mnist.component.utils.config_files import read_yaml, require_short_name
 
 try:
     import torch
@@ -43,16 +44,13 @@ def merge_dicts(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any
 def load_config(config_path: str | Path) -> SimpleNamespace:
     """Load configuration YAML and return nested SimpleNamespace."""
     cfg_str = str(config_path)
-    with open(cfg_str, "r", encoding="utf-8") as f:
-        run_config: dict[str, Any] = yaml.safe_load(f) or {}
+    run_config = read_yaml(cfg_str)
 
     config_dir = os.path.dirname(os.path.abspath(cfg_str))
     base_path = os.path.join(config_dir, "base.yaml")
 
     if os.path.basename(cfg_str) != "base.yaml" and os.path.exists(base_path):
-        with open(base_path, "r", encoding="utf-8") as f:
-            base_config: dict[str, Any] = yaml.safe_load(f) or {}
-        config_dict = merge_dicts(base_config, run_config)
+        config_dict = merge_dicts(read_yaml(base_path), run_config)
     else:
         config_dict = run_config
 
@@ -63,7 +61,7 @@ def load_config(config_path: str | Path) -> SimpleNamespace:
                 f"run.name '{raw_run_name}' is an old name. "
                 f"Use '{OLD_RUN_NAMES[raw_run_name]}' instead."
             )
-        # Output folders follow the proposal: <output_root>/p<phase>_<name>/<step folder>/
+        # Output folders: <output_root>/<model.short_name>/p<phase>_<name>/<step folder>/
         if raw_run_name == "cnn_baseline":
             folder_name = os.path.join("p1_model_training_baseline", "cnn_baseline_training")
         elif raw_run_name == "som":
@@ -74,6 +72,7 @@ def load_config(config_path: str | Path) -> SimpleNamespace:
         output_root = config_dict.get("project", {}).get(
             "output_root", "./outputs/v1_mnist"
         )
+        output_root = os.path.join(output_root, require_short_name(config_dict, cfg_str))
 
         if "paths" not in config_dict:
             config_dict["paths"] = {}

@@ -1,6 +1,6 @@
 # Code (`src/v1_mnist/component/`)
 
-The code is arranged by **project phase** and, inside each phase, by **step**, in the order of the project proposal (`proposals/Project_proposal.md`). `tests/`, `docs/` and `outputs/v1_mnist/` use the same folder names, so each step's code, tests, documents and results line up.
+The code is arranged by **project phase** and, inside each phase, by **step**, in the order of the project proposal (`proposals/Project_proposal.md`). `tests/`, `docs/` and `outputs/v1_mnist/<model>/` use the same folder names, so each step's code, tests, documents and results line up.
 
 > **Naming:** the `p` in `p1_…`, `p2_…`, `p3_…`, `p4_…` means **phase**.
 
@@ -45,7 +45,7 @@ Dataset and model facts (number of classes, embedding size, layer name, names us
 ## Adding code for a new step
 
 1. Put the code in that step's folder (for example `p3_novelty_detection/qe_novelty_detection/`) and its settings in `configs/`.
-2. Write its outputs to the matching folder under `outputs/v1_mnist/`, under a new run ID.
+2. Write its outputs to the matching folder under `outputs/v1_mnist/<model>/`, under a new run ID.
 3. Add its tests to the matching folder under `tests/`.
 4. Add a runner in `pipeline/p<phase>_…/`, named after the step folder, and register it in `pipeline/common.py` (`STEP_RUNNERS`, in proposal order) so `run_all.py` runs it, or list it as a standalone runner in `pipeline/README.md`.
 5. Add or update the README of the folder.

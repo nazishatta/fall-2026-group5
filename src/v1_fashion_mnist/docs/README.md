@@ -2,7 +2,7 @@
 
 The same layout as `src/v1_mnist/docs/`, following the project proposal (`proposals/Project_proposal.md`): one
 folder per **phase**, and inside it one folder per **step**, with the same names as `component/`, `tests/` and
-`outputs/v1_fashion_mnist/`. Each phase has one protocol, written before any Fashion-MNIST run.
+`outputs/v1_fashion_mnist/lenet5/`. Each phase has one protocol, written before any Fashion-MNIST run.
 
 > **Naming:** the `p` in `p1_…`, `p2_…` means **phase**.
 
@@ -32,9 +32,9 @@ as MNIST's. Every change is listed in `DEVIATIONS.md`.
 
 ## Where things go
 
-- Settings: `src/v1_fashion_mnist/component/configs/` (`base.yaml` sends every result to `outputs/v1_fashion_mnist/`).
+- Settings: `src/v1_fashion_mnist/component/configs/` (`base.yaml` sends every result to `outputs/v1_fashion_mnist/lenet5/`).
 - Runner: `src/v1_fashion_mnist/component/pipeline/run_all.py`. Step code: shared, in `src/v1_mnist/component/`.
-- Results: `outputs/v1_fashion_mnist/<phase>/<step>/`, the same step folders as `outputs/v1_mnist/`; large files in DVC (S3), small `.json`/`.csv` in git.
+- Results: `outputs/v1_fashion_mnist/<model>/<phase>/<step>/`, the same folders as `outputs/v1_mnist/`; large files in DVC (S3), small `.json`/`.csv` in git.
 - Report: the final report for both datasets, `reports/Latex_report/Final_Report/`.
 
 ## Files that are never edited

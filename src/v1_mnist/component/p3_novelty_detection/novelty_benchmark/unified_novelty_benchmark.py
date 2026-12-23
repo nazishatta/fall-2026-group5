@@ -8,7 +8,6 @@ from typing import Any
 
 import numpy as np
 import torch
-import yaml
 from sklearn.preprocessing import StandardScaler
 
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.extractor import (
@@ -53,6 +52,7 @@ from src.v1_mnist.component.p3_novelty_detection.u_matrix_analysis.u_matrix_nove
     neuron_u_matrix,
     sample_u_matrix,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import InDistribution, in_distribution
 from src.v1_mnist.component.utils.logging import get_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -198,7 +198,7 @@ def fit_seed(
 
 def run(config_path: Path) -> Path:
     """Execute all nine methods; refuse overwrites and preserve frozen artifacts."""
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    config = read_yaml(config_path)
     dataset = in_distribution(config_path)
     check_protocol(config, dataset)
     output = repo_path(config["output_root"]) / config["run_id"]

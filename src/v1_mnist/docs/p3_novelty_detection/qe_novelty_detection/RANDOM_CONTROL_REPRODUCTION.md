@@ -7,7 +7,7 @@ No MNIST final-test data or external OOD datasets were used.
 
 The historical result remains unchanged:
 
-`outputs/v1_mnist/p3_novelty_detection/qe_novelty_detection/qe_random_control_evaluation_initial/qe_random_control_metrics.json`
+`outputs/v1_mnist/lenet5/p3_novelty_detection/qe_novelty_detection/qe_random_control_evaluation_initial/qe_random_control_metrics.json`
 
 ## Reproduction command
 
@@ -84,7 +84,7 @@ enrichment, not an OOD detector.
 
 Read-only reproduction verified on 2026-10-18.
 
-This read-only check was not saved as a new run. The saved random-control runs are `qe_random_control_evaluation_initial` (2026-10-12) and its reproduction `reorg_20261102_random_control_s42_v2` (2026-11-02); see `outputs/v1_mnist/p3_novelty_detection/run_manifest.csv`.
+This read-only check was not saved as a new run. The saved random-control runs are `qe_random_control_evaluation_initial` (2026-10-12) and its reproduction `reorg_20261102_random_control_s42_v2` (2026-11-02); see `outputs/v1_mnist/lenet5/p3_novelty_detection/run_manifest.csv`.
 
 ## Additional seed investigation — 2026-11-02
 

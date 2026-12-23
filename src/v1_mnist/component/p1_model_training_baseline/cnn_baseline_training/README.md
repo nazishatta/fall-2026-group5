@@ -2,7 +2,7 @@
 
 Proposal step: Train Baseline CNN. Trains the LeNet-5 CNN, tests it once on the held-out test split (99.18% accuracy), and saves the 84-number fc2 embedding of every image. Every later phase works on these embeddings, so this step is run once and its results are frozen.
 
-Runner: `pipeline/p1_model_training_baseline/run_cnn_baseline_training.py` (it refuses to run while its results exist). Results: `outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/`. Notes: `docs/p1_model_training_baseline/cnn_baseline_training/cnn_baseline.md`.
+Runner: `pipeline/p1_model_training_baseline/run_cnn_baseline_training.py` (it refuses to run while its results exist). Results: `outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/`. Notes: `docs/p1_model_training_baseline/cnn_baseline_training/cnn_baseline.md`.
 
 ## Files
 

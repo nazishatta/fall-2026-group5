@@ -8,11 +8,11 @@ import logging
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p3_novelty_detection.novelty_benchmark.paired_bootstrap import (
     compare_auroc_paired,
 )
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.in_distribution import in_distribution
 from src.v1_mnist.component.utils.logging import setup_logger
 from src.v1_mnist.component.utils.repo_paths import resolve_inside
@@ -29,8 +29,7 @@ def resolve_path(value: str) -> Path:
 
 def run(config_path: Path) -> Path:
     """Verify frozen score arrays and save new paired comparisons."""
-    with config_path.open(encoding="utf-8") as stream:
-        config = yaml.safe_load(stream)
+    config = read_yaml(config_path)
 
     run_id = str(config["run_id"])
     if not run_id or run_id in {".", ".."} or "/" in run_id or "\\\\" in run_id:

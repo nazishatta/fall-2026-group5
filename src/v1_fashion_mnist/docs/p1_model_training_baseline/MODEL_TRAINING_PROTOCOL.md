@@ -57,7 +57,7 @@ reaches; that is expected and is not a weakness of the analysis.
 
 Filled in after the run, without changing sections 1 to 4. Recorded 2026-11-21 from run
 `lenet5_fashion_mnist_s42` (trained 2026-11-18, config SHA-256 `f6847755…`). Sources:
-`outputs/v1_fashion_mnist/p1_model_training_baseline/cnn_baseline_training/metrics/lenet5_fashion_mnist_s42_run.json`,
+`outputs/v1_fashion_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/metrics/lenet5_fashion_mnist_s42_run.json`,
 `…_test_evaluation.json`, `logs/lenet5_fashion_mnist_s42_train_baseline.log`,
 `embeddings/embedding_manifest.json` and `data_pipeline/metrics/split_stats.json`.
 

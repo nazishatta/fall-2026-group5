@@ -36,6 +36,7 @@ dataloader:
 
 model:
   architecture: LeNet5
+  short_name: lenet5      # model folder in outputs/<study>/<model>/
   display_name: LeNet    # used in figure titles
   feature_layer: fc2
   feature_dim: 84

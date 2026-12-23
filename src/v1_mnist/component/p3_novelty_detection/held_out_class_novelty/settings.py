@@ -9,12 +9,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-import yaml
 
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import (
     resolve_path,
 )
 from src.v1_mnist.component.utils.config import load_config
+from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.image_datasets import DatasetSpec, dataset_spec
 from src.v1_mnist.component.utils.retraining_settings import TrainSettings
 
@@ -105,11 +105,11 @@ def run_id_for(name: str, som: SomRecipe, revision: str) -> str:
 def load_held_out_settings(config_path: str | Path | None, repo_root: Path) -> HeldOutSettings:
     """Read the configs and check the splits against the protocol's drawing rule."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
-    raw = yaml.safe_load(cfg_path.read_text(encoding="utf-8"))
+    raw = read_yaml(cfg_path)
     cnn_path = resolve_path(repo_root, raw["inputs"]["cnn_config"])
     som_path = resolve_path(repo_root, raw["inputs"]["som_config"])
     cnn = load_config(str(cnn_path))
-    som_raw = yaml.safe_load(som_path.read_text(encoding="utf-8"))
+    som_raw = read_yaml(som_path)
     num_classes = int(cnn.dataset.num_classes)
 
     sp = raw["splits"]

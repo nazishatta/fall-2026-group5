@@ -158,7 +158,7 @@ needs AWS credentials with access to the `dats-capstone` bucket.
 ```bash
 aws configure      # AWS access key with read access to the dats-capstone bucket
 dvc pull           # everything, for both datasets
-dvc pull outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training/checkpoints.dvc   # one item, e.g. the MNIST baseline network
+dvc pull outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training/checkpoints.dvc   # one item, e.g. the MNIST baseline network
 dvc status -c      # check that the local files match the cloud copy
 ```
 
@@ -173,7 +173,7 @@ Every folder has a README that says what is in it.
 | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
 | [`src/v1_mnist/`](src/v1_mnist/docs/README.md)                 | Code, protocols and tests, by phase and step (p1 baseline, p2 SOM, p3 novelty, p4 retraining) |
 | [`src/v1_fashion_mnist/`](src/v1_fashion_mnist/docs/README.md) | Fashion-MNIST settings, protocols and tests; it runs the same step code                       |
-| [`outputs/`](outputs/README.md)                                | Results for each dataset, in the same phase and step folders (large files in DVC)             |
+| [`outputs/`](outputs/README.md)                                | Results for each dataset, by model, phase and step (large files in DVC)                       |
 | [`cookbooks/`](cookbooks/README.md)                            | One Jupyter notebook per phase that shows the saved results                                   |
 | [`reports/`](reports/README.md)                                | LaTeX reports and the progress report                                                         |
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |

@@ -9,7 +9,7 @@ Steps (scripts in p3_novelty_detection/u_matrix_analysis/):
   5. svhn_som_overlay: where SVHN images land on the SOM grid and where the QE detector
      misses them (saves the SVHN-to-SOM assignments).
 
-Results go to outputs/v1_mnist/p3_novelty_detection/u_matrix_analysis/<run_id>/.
+Results go to outputs/v1_mnist/lenet5/p3_novelty_detection/u_matrix_analysis/<run_id>/.
 
 Usage (from the code root, the folder that holds src/ and outputs/):
   python src/v1_mnist/component/pipeline/p3_novelty_detection/run_u_matrix_analysis.py \

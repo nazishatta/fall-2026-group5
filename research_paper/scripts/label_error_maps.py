@@ -1,7 +1,7 @@
 """Add a key and hotspot labels to the existing validation error maps (no new experiments).
 
 The input figures are the project's own NNSOM "complex hit" maps
-(outputs/<study>/p2_som_training_visualization/error_pattern_analysis/figures/<run>/pdf/analysis_maps/
+(outputs/<study>/<model>/p2_som_training_visualization/error_pattern_analysis/figures/<run>/pdf/analysis_maps/
 validation_complex_error_map.pdf). They are kept unchanged and placed on a larger page; this script adds
 (1) a bold outline and a "true class -> predicted class" label on every hotspot cell, and (2) a key below.
 Cell positions are read from the vector paths of the original PDF and checked against the saved results:
@@ -40,15 +40,15 @@ class Study:
     """Saved results of one dataset."""
 
     key: str
-    root: str
+    root: str            # results folder under outputs/: <study>/<model>
     run: str
     classes: list[str]
     short: list[str]
 
 
 STUDIES = [
-    Study("mnist", "v1_mnist", "som_15x15_nb11_ep250_s42_v2", MNIST_CLASSES, MNIST_CLASSES),
-    Study("fashion_mnist", "v1_fashion_mnist", "som_15x15_nb11_ep250_s42", FASHION_CLASSES, FASHION_SHORT),
+    Study("mnist", "v1_mnist/lenet5", "som_15x15_nb11_ep250_s42_v2", MNIST_CLASSES, MNIST_CLASSES),
+    Study("fashion_mnist", "v1_fashion_mnist/lenet5", "som_15x15_nb11_ep250_s42", FASHION_CLASSES, FASHION_SHORT),
 ]
 
 

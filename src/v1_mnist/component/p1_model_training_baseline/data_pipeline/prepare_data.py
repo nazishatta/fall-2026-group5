@@ -49,7 +49,7 @@ def prepare_data(
     set_seed(require_seed(config))
 
     output_dir = Path(
-        getattr(config.paths, "output_dir", "./outputs/v1_mnist/p1_model_training_baseline/cnn_baseline_training")
+        getattr(config.paths, "output_dir", "./outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training")
     )
     logs_dir = Path(getattr(config.paths, "logs_dir", output_dir / "logs"))
     log_file = logs_dir / "prepare_data.log"

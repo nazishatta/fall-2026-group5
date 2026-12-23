@@ -22,4 +22,4 @@ Two same-size pools are built for the fair comparison: **msp** (the images the C
 | `curriculum_arms.py` | the arms: `standard`, `curriculum_som`, `curriculum_random`, `curriculum_msp` |
 
 Runners: `run_hard_example_mining.py` (pools) and `run_curriculum_comparison.py --stage train|summary|final_test`; commands in `../HOW_TO_RUN.md`.
-Output: `outputs/v1_mnist/p4_guided_retraining/hard_example_mining/hard_example_pools_<SOM run ID>/` and `curriculum_comparison_<SOM run ID>/`. Tests: `tests/p4_guided_retraining/hard_example_mining/`.
+Output: `outputs/v1_mnist/lenet5/p4_guided_retraining/hard_example_mining/hard_example_pools_<SOM run ID>/` and `curriculum_comparison_<SOM run ID>/`. Tests: `tests/p4_guided_retraining/hard_example_mining/`.
