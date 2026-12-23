@@ -1,0 +1,6 @@
+outs:
+- md5: dc94830af17322f8fe82e542fb0dc811.dir
+  size: 15133
+  nfiles: 1
+  hash: md5
+  path: curriculum_order_exclusion_som_15x15_nb11_ep250_s42_v2
