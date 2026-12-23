@@ -1,0 +1,15 @@
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.25\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.17\textwidth}|>{\raggedright\arraybackslash}p{0.13\textwidth}|>{\raggedright\arraybackslash}p{0.09\textwidth}|>{\raggedright\arraybackslash}p{0.09\textwidth}|}
+\hline
+\textbf{Score} & \textbf{AUROC (95\% interval)} & \textbf{Minus SOM (95\% interval)} & \textbf{Hotspot ratio} & \textbf{Images in hotspots} & \textbf{Errors in hotspots} \\ \hline
+SOM cell error rate & \tbd & -- & \tbd & \tbd & \tbd \\ \hline
+k-means cell error rate & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+kNN impurity ($k=15$) & \tbd & \tbd & n/a & n/a & n/a \\ \hline
+Network max-softmax probability & \tbd & \tbd & n/a & n/a & n/a \\ \hline
+\end{tabular}
+\caption{How well each score finds the validation images that the network gets wrong. Intervals are cross-fitted bootstrap intervals over the images. kNN impurity and max-softmax score each image and form no cells, so they have no hotspots (n/a).}
+\label{tab:error-pattern-baselines}
+\end{table}
