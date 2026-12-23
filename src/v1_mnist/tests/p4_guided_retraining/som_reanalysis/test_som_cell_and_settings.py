@@ -7,15 +7,16 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-import yaml
 from sklearn.preprocessing import MinMaxScaler
 
+from src.v1_mnist.component.models.interface import InputSpec, ModelSetup
+from src.v1_mnist.component.models.registry import get_model
 from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.trainer_history import (
     train_som_with_history,
 )
 from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.settings import (
-    DEFAULT_CONFIG,
     cell_name,
+    checked_layer,
     load_reanalysis_settings,
 )
 from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.som_cell import (
@@ -49,14 +50,12 @@ def test_tiny_som_is_stored_and_measured(tmp_path: Path) -> None:
     assert 1.0 <= out["class_scatter_index"] <= 3.0
 
 
-def test_a_layer_other_than_the_embedding_layer_is_refused(tmp_path: Path) -> None:
+def test_a_layer_other_than_the_embedding_layer_is_refused() -> None:
     """New embeddings must come from the same layer as Phase 1's, or the maps cannot be compared."""
-    raw = yaml.safe_load((REPO_ROOT / DEFAULT_CONFIG).read_text(encoding="utf-8"))
-    raw["extraction"]["layer"] = "fc1"
-    path = tmp_path / "som_reanalysis.yaml"
-    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    setup = ModelSetup(get_model("LeNet5"), InputSpec(channels=1, image_size=28))
+    assert checked_layer("fc2", setup) == "fc2"
     with pytest.raises(ValueError, match="come from fc2"):
-        load_reanalysis_settings(path, REPO_ROOT)
+        checked_layer("fc1", setup)
 
 
 def test_real_settings_match_the_protocol() -> None:
