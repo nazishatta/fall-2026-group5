@@ -18,7 +18,7 @@ python src/v1_mnist/component/pipeline/p2_som_training_visualization/run_cluster
 | Phase | Folder | What the code does |
 |---|---|---|
 | **1: Model Training Baseline** | [`p1_model_training_baseline/data_pipeline/`](p1_model_training_baseline/data_pipeline/README.md) | Load MNIST, stratified 70/15/15 split, class-distribution charts, sample images |
-| | [`p1_model_training_baseline/cnn_baseline_training/`](p1_model_training_baseline/cnn_baseline_training/README.md) | LeNet-5, training, test evaluation, 84-number fc2 embeddings |
+| | [`p1_model_training_baseline/cnn_baseline_training/`](p1_model_training_baseline/cnn_baseline_training/README.md) | Training the network named in the config (LeNet-5), test evaluation, embeddings (84 numbers, fc2) |
 | **2: SOM Training & Visualization** | [`p2_som_training_visualization/som_nnsom_training/`](p2_som_training_visualization/som_nnsom_training/README.md) | NNSOM training with QE history, map quality, SOM figures, grid-size comparison, Optuna tuning |
 | | [`p2_som_training_visualization/cluster_analysis/`](p2_som_training_visualization/cluster_analysis/README.md) | Best-matching neurons, purity, entropy, class-neuron intersection, label-shuffle control |
 | | [`p2_som_training_visualization/error_pattern_analysis/`](p2_som_training_visualization/error_pattern_analysis/README.md) | Where the mistakes fall, hotspots, robustness on three grids, comparison with simpler error detectors |
@@ -37,10 +37,11 @@ Shared by every step:
 | Folder | What is inside |
 |---|---|
 | [`pipeline/`](pipeline/README.md) | One runner per step (`p1_…/` to `p4_…/`), `run_all.py`, `common.py` |
+| [`models/`](models/README.md) | The models the pipeline can run, one file each: how to build it, prepare its images, read its embedding and get its scores |
 | [`configs/`](configs/README.md) | Every setting, as YAML (one line per file in its README) |
 | [`utils/`](utils/README.md) | Shared helpers: config loading, logging, run IDs and SHA-256 checks, SOM loading, statistics, figures, the hotspot rule, the Phase 4 retraining code |
 
-Dataset and model facts (number of classes, embedding size, layer name, names used in figure titles and file names) are set once in `configs/base.yaml` under `dataset:` and `model:`. The Phase 2 code reads them through `utils/dataset_info.py` instead of hard-coding MNIST values. Phase 1 and `hotspot_samples.py` stay MNIST-specific on purpose.
+Dataset and model facts (number of classes, embedding size, layer name, names used in figure titles and file names) are set once in `configs/base.yaml` under `dataset:` and `model:`. The Phase 2 code reads them through `utils/dataset_info.py` instead of hard-coding MNIST values. Phases 1 and 2 and the shared code get the network itself through `models/`.
 
 ## Adding code for a new step
 

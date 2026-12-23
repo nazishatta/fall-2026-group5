@@ -60,7 +60,7 @@ def split_summary(
     cat = np.zeros((num_neurons, num_classes), dtype=np.int64)
     np.add.at(cat, (bmu, labels), 1)
 
-    # Mean (scaled) fc2 value per neuron (feature_maps/*_color_hist)
+    # Mean (scaled) embedding value per neuron (feature_maps/*_color_hist)
     sums = np.zeros((num_neurons, features.shape[1]), dtype=np.float64)
     np.add.at(sums, bmu, features)
     with np.errstate(invalid="ignore", divide="ignore"):

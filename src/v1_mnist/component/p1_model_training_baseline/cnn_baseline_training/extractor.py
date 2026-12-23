@@ -43,8 +43,8 @@ class FeatureExtractor:
         confidence_all: list[np.ndarray] = []
 
         def hook(_module: Any, _inputs: Any, output: torch.Tensor) -> None:
-            """Store a detached CPU copy of the layer's output for the current batch."""
-            self.features.append(output.detach().cpu().numpy())
+            """Store a detached CPU copy of the layer's output for the current batch, one row per image."""
+            self.features.append(output.detach().flatten(1).cpu().numpy())
 
         hook_handle = self._layer.register_forward_hook(hook)
         generated_offset = 0

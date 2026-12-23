@@ -1,4 +1,4 @@
-"""Train LeNet-5 from scratch with the Phase 1 recipe, on any list of images, without the test split.
+"""Train the config's network with the Phase 1 recipe, on any list of images, without the test split.
 
 Same recipe as ``train_baseline.py`` (Adam, StepLR, 20 epochs, batch 64, best epoch chosen on
 validation accuracy), with two differences that Phase 4 needs:
@@ -17,9 +17,8 @@ import numpy as np
 import torch
 from torch import nn
 
-from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.lenet5 import (
-    LeNet5,
-)
+from src.v1_mnist.component.models.interface import ModelSetup
+from src.v1_mnist.component.models.registry import unnamed_model_setup
 from src.v1_mnist.component.utils.config import set_seed
 from src.v1_mnist.component.utils.retraining_plans import EpochIndices
 from src.v1_mnist.component.utils.retraining_settings import TrainSettings
@@ -53,7 +52,7 @@ def network_input(images: np.ndarray | torch.Tensor) -> torch.Tensor:
 def predict(
     model: nn.Module, images: np.ndarray, device: torch.device, batch_size: int = 1000
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Predicted digit and max-softmax confidence for each image."""
+    """Predicted class and max-softmax confidence for each image."""
     model.eval()
     preds, conf = [], []
     with torch.no_grad():
@@ -77,15 +76,15 @@ def train_cnn(
     seed: int,
     device: torch.device,
 ) -> TrainResult:
-    """Train one LeNet-5. ``epoch_indices(e)`` lists the training rows used in epoch ``e`` (0-based).
+    """Train one network (``settings.model``). ``epoch_indices(e)`` lists the training rows used in epoch ``e`` (0-based).
 
     Every epoch records the validation accuracy overall and, when ``val_in_hotspot`` is given, in the
     hotspot images and on all other images, so instability or forgetting on the easy images shows up
     during training. Without hotspots (``None``) only the overall validation accuracy is recorded."""
     set_seed(seed)
     rng = np.random.default_rng(seed)
-    model = LeNet5(num_classes=settings.num_classes, in_channels=settings.in_channels,
-                   image_size=settings.image_size).to(device)
+    setup = settings.model or unnamed_model_setup(settings.in_channels, settings.image_size)
+    model = setup.build(settings.num_classes).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=settings.lr, weight_decay=settings.weight_decay)
     scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=settings.step_size, gamma=settings.gamma)
     criterion = nn.CrossEntropyLoss()
@@ -137,9 +136,12 @@ def train_cnn(
 
 def load_model(
     state: dict[str, torch.Tensor], num_classes: int, device: torch.device,
-    in_channels: int = 1, image_size: int = 28,
-) -> LeNet5:
-    """A LeNet-5 holding saved weights, ready for evaluation (grey 28 x 28 input unless told otherwise)."""
-    model = LeNet5(num_classes=num_classes, in_channels=in_channels, image_size=image_size).to(device)
-    model.load_state_dict(state)
-    return model.eval()
+    in_channels: int = 1, image_size: int = 28, model: ModelSetup | None = None,
+) -> nn.Module:
+    """A network holding saved weights, ready for evaluation.
+
+    Pass ``model`` (the config's ``ModelSetup``). Without it the network is a LeNet-5 for
+    ``in_channels`` and ``image_size``, as before the config named the model.
+    """
+    setup = model or unnamed_model_setup(in_channels, image_size)
+    return setup.load(state, num_classes, device)

@@ -10,6 +10,10 @@ The configs below write their output paths **without** the model folder, for exa
 
 A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used exactly as written. Write new configs that way.
 
+## The model and its input
+
+`model:` in `base.yaml` names the network (`architecture`, one of the models in `component/models/`), its embedding layer and size, and whether it starts from pretrained weights. `model.input` is what the network sees: channels, image size, and the mean and standard deviation of the pixels (`null` keeps them in 0..1). `dataset.channels` and `dataset.image_size` are the form the images are kept in; if the two differ, each batch is changed just before the network's first layer.
+
 ## Folders
 
 | Folder | What is inside |

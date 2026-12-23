@@ -1,4 +1,4 @@
-"""Stage 3: fc1 - fc2 per SOM seed, t-intervals and the three-way verdicts of L1 to L3 (protocol section 4)."""
+"""Stage 3: first layer minus reference layer per SOM seed, t-intervals and three-way verdicts (protocol section 4)."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def compare(per_layer: dict[str, list[dict[str, Any]]], layers: tuple[str, str],
     return out
 
 
-def _write_tables(folder: Path, per_layer: dict[str, list[dict[str, Any]]], result: dict[str, Any]) -> None:
+def _write_tables(folder: Path, first: str, per_layer: dict[str, list[dict[str, Any]]], result: dict[str, Any]) -> None:
     """Write the per-cell measures and the statements of the feature-layer ablation to CSV files."""
     folder.mkdir(parents=True, exist_ok=True)
     cols = (*STATEMENTS.values(), *REPORTED)
@@ -75,7 +75,7 @@ def _write_tables(folder: Path, per_layer: dict[str, list[dict[str, Any]]], resu
                 w.writerow([m["cell"], layer, m["som_seed"], *(value(m, c) for c in cols)])
     with (folder / "statements.csv").open("w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
-        w.writerow(["statement", "mean_difference", "interval_low", "interval_high", "share_fc1_larger", "verdict"])
+        w.writerow(["statement", "mean_difference", "interval_low", "interval_high", f"share_{first}_larger", "verdict"])
         for name, s in result["statements"].items():
             w.writerow([name, s["mean_difference"], *s["interval"], s["share_a_larger"], s["verdict"]])
 
@@ -95,10 +95,11 @@ def run_compare(settings: AblationSettings) -> dict[str, Any]:
         per_layer[layer] = rows
     result = compare(per_layer, (settings.layers[0], settings.layers[1]), settings.confidence)
     extraction = json.loads(settings.extraction_path.read_text(encoding="utf-8"))
+    reference = settings.reference_layer
     result.update({"run_id": settings.run_id, "test_used": False, "som_seeds": list(settings.som_seeds),
-                   "fc2_reproduction_max_abs_difference": extraction["fc2_max_abs_difference"]})
+                   f"{reference}_reproduction_max_abs_difference": extraction[f"{reference}_max_abs_difference"]})
     write_json(settings.output_dir / "results.json", result)
-    _write_tables(settings.folder("tables"), per_layer, result)
+    _write_tables(settings.folder("tables"), settings.layers[0], per_layer, result)
     for name, s in result["statements"].items():
         log.info("%s: %+.4f [%+.4f, %+.4f] -> %s", name, s["mean_difference"], *s["interval"], s["verdict"])
     return result
