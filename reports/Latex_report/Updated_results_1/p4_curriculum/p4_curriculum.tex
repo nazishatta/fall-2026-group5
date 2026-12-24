@@ -1,0 +1,203 @@
+% Update report: Phase 4: Curriculum Learning, Order and Exclusion Apart (Results on MNIST and Fashion-MNIST).
+% Holds only the sections of Final_Report/Final_report.tex that change, with the same headings and numbers.
+% Build: latexmk -pdf p4_curriculum.tex (BibTeX), or pdflatex, bibtex, pdflatex, pdflatex.
+
+\documentclass{scrartcl}
+\input{File_Setup.tex}
+\usepackage{graphicx}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+\captionsetup[figure]{name=Fig., labelsep=period, font=small, justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, font=small, labelfont=normalfont, textfont=sc, justification=centering, skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+% room for Roman table numbers such as XVIII in the list of tables
+\DeclareTOCStyleEntry[numwidth=3.2em]{tocline}{table}
+\usetikzlibrary{arrows.meta, positioning}
+\definecolor{GWBlue}{RGB}{0,51,102}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{ {fig/} }
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+% algorithms in a smaller font, so that the boxes stay compact.
+% File_Setup.tex loads keystroke, which redefines \Return, so the algorithms write \textbf{return} instead.
+\AtBeginEnvironment{algorithmic}{\small}
+
+\renewenvironment{abstract}{
+    \centering
+    \textbf{Abstract}
+    \vspace{0.5cm}
+    \par\itshape\small
+    \begin{minipage}{0.9\linewidth}}{\end{minipage}
+    \noindent\ignorespaces
+}
+
+% ---- Only for this update report; do not copy to the final report ----
+% \where{...}: grey note saying where the text below goes in Final_Report/Final_report.tex
+\newcommand{\where}[1]{\par\medskip\noindent{\footnotesize\color{gray}\textsf{Final report: #1}}\par\nopagebreak\smallskip\nopagebreak}
+% \tbd: value that has not been measured yet
+\newcommand{\tbd}{\textbf{[TBD]}}
+% \finallabel{label}{number}: number that a label has in the final report, for items not repeated here
+\makeatletter
+\newcommand{\finallabel}[2]{\AtBeginDocument{\@namedef{r@#1}{{#2}{}{}{Doc-Start}{}}}}
+\makeatother
+\finallabel{alg:retrain}{3}
+\finallabel{tab:p4extra}{XIV}
+\finallabel{tab:retraining}{XII}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	\includegraphics[width=0.45\textwidth]{GW_logo.pdf}\par
+	\vspace{0.8cm}
+	{\scshape\LARGE Data Science Program \par}
+	\vspace{0.5cm}
+	{\scshape\Large Capstone Report - Updated Results\par}
+	\vspace{0.8cm}
+	{\LARGE\bfseries Phase 4: Curriculum Learning, Order and Exclusion Apart\par}
+	\vspace{0.6cm}
+	{\large Results on MNIST and Fashion-MNIST\par}
+	\vspace{0.8cm}
+	{\Large\itshape Fyrooz Anika Khan\\ Nazish Atta\par}
+	\vspace{0.6cm}
+	{\large supervised by\par}
+	\vspace{0.15cm}
+	{\Large\itshape Dr. Amir Jafari\par}
+	{\large Associate Professor\par}
+
+	\vfill
+	\begin{abstract}
+	\where{Abstract, the sentence that starts ``A curriculum that never reaches the hardest 60\%''}
+	\tbd: whether the curriculum's loss of accuracy comes from the order of the images, from the images it leaves out, or from both.
+	\end{abstract}
+	\vfill
+\end{titlepage}
+\tableofcontents
+\listoftables
+\newpage
+\noindent This report holds only the sections of the final report that these results change. Sections, tables and algorithms keep the numbers they have in the final report, and each grey note says what the text below it replaces or adds.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\setcounter{section}{3}
+\section{Solution and Methodology}\label{sec:method}
+\setcounter{subsection}{4}
+\subsection{Phase 4: Guided Retraining}
+
+\subsubsection{Retraining algorithm}
+\where{adds two cases to the curriculum step of Algorithm~\ref{alg:retrain}}
+\begin{itemize}
+  \item \textbf{Order-only arm:} no image is left out; only the order in which the images are used changes.
+  \item \textbf{Exclusion-only arm:} the images that the curriculum never uses are left out; the others are used in the normal random order.
+\end{itemize}
+
+\subsubsection{Pools, augmentation and curriculum}
+\where{adds to the bullet ``Curriculum learning''}
+\begin{itemize}
+  \item \textbf{Curriculum learning, two effects apart.} The curriculum changes two things at once: the order of the images, and which images are used at all, because it never reaches the hardest 60\% of the pool. A lower accuracy could come from either. Two new arms therefore change one thing each: the order-only arm changes only the order, and the exclusion-only arm changes only which images are used. Both are compared with normal training. Schedule, seeds, data split and success criteria: \tbd.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimentation protocol}
+\where{changes the bullets ``Fair comparisons'' and ``Exploratory analyses''}
+\begin{itemize}
+  \item \textbf{Fair comparisons.} Each new curriculum arm differs from normal training in one thing only. Recipe, data and seeds: \tbd.
+  \item \textbf{Exploratory analyses.} The new curriculum arms are \tbd\ (exploratory or pre-specified, and why).
+\end{itemize}
+
+\setcounter{subsection}{2}
+\subsection{Data tables}
+\subsubsection*{Phase 4: guided retraining}
+\where{new table after Table~\ref{tab:p4extra}; the later tables then move up by one number. The earlier curriculum results in Table~\ref{tab:retraining} stay as they are}
+\setcounter{table}{14}
+\begin{table}[H]
+\centering
+\caption{Curriculum Learning: Order and Exclusion Apart}
+\label{tab:curriculum_arms}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.36\textwidth}|C{0.12\textwidth}|C{0.14\textwidth}|C{0.12\textwidth}|C{0.14\textwidth}|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{MNIST}} & \multicolumn{2}{c|}{\textbf{Fashion-MNIST}} \\ \hline
+\textbf{Arm (mean over seeds)} & \textbf{Accuracy} & \textbf{Minus normal training} & \textbf{Accuracy} & \textbf{Minus normal training} \\ \hline
+Normal training & \tbd & -- & \tbd & -- \\ \hline
+Order only (all images used) & \tbd & \tbd & \tbd & \tbd \\ \hline
+Exclusion only (normal order) & \tbd & \tbd & \tbd & \tbd \\ \hline
+Order and exclusion (the earlier curriculum) & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent Data split, number of seeds and type of interval: \tbd.\par}
+\end{table}
+
+\where{adds to the bullet ``Curriculum learning degraded accuracy on both datasets''}
+\begin{itemize}
+  \item \textbf{Effect of the order alone:} \tbd.
+  \item \textbf{Effect of leaving images out alone:} \tbd.
+\end{itemize}
+
+\subsubsection*{What works, what does not, and what works best}
+\where{replaces the row ``Curriculum learning'' of Table~\ref{tab:whatworks}}
+\setcounter{table}{16}
+\begin{table}[H]
+\centering
+\caption{What Works, What Does Not, and What Works Best}
+\label{tab:whatworks}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Task} & \textbf{SOM result (MNIST / Fashion-MNIST)} & \textbf{What works best} \\ \hline
+Curriculum learning & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\setcounter{subsection}{1}
+\subsection{Why the results look the way they do}
+\where{replaces the bullet ``Curriculum learning hurts''}
+\tbd
+
+\setcounter{subsection}{5}
+\subsection{Limitations}
+\where{changes the bullet on the pacing rule of the curriculum, and adds the limits of the new arms}
+\tbd
+
+\subsection{Recommendations}
+\where{changes the advice on the curriculum schedule}
+\tbd
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\where{replaces the row ``Guided retraining'' of Table~\ref{tab:summary}}
+
+\begin{table}[H]
+\centering
+\caption{Project Objectives and Findings}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
+\hline
+\textbf{Objective} & \textbf{Result} \\ \hline
+Guided retraining & SOM-guided augmentation reduced hotspot mistakes on MNIST (11.4\% to 7.8\%; suggestive at seed level) but not significantly on Fashion-MNIST; least-confident images work as well; curriculum learning: \tbd. \\ \hline
+\end{tabular}
+\end{table}
+
+\end{document}
