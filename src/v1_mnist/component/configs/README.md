@@ -25,6 +25,7 @@ A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used ex
 | `autoencoder_standardized_diagnostic.yaml` | Phase 3 diagnostic: the autoencoder baseline on standardised embeddings. |
 | `base.yaml` | Shared settings read by every step: dataset and model facts, paths and the seed. |
 | `cnn_baseline.yaml` | Phase 1: data split and LeNet-5 training settings. |
+| `curriculum_order_exclusion.yaml` | Phase 4: curriculum learning, order and exclusion apart: the five arms and their comparisons. |
 | `error_detector_budget.yaml` | Phase 2: same-budget comparison of the error detectors (exploratory). |
 | `error_pattern_baselines.yaml` | Phase 2: SOM error cells against k-means cells, kNN impurity and max-softmax. |
 | `fair_budget_baselines.yaml` | Phase 3: the classical baselines re-run with the same training budget over seeds 42 to 46. |
