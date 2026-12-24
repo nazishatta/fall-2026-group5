@@ -9,7 +9,7 @@ Run every command from the code root: the folder that holds `src/` and `outputs/
 | Phase | Step (`run_all.py` name) | Runner | What it does | Run it? |
 |---|---|---|---|---|
 | 1 | `data_pipeline` | `p1_model_training_baseline/run_data_pipeline.py` | Environment check; MNIST split, class-distribution charts, sample images, `split_stats.json` | ❌ Already done (frozen) |
-| 1 | `cnn_baseline_training` | `p1_model_training_baseline/run_cnn_baseline_training.py` | Train LeNet-5 (metrics, curves, confusion matrix); extract the 84-D embeddings | ❌ Already done (frozen) |
+| 1 | `cnn_baseline_training` | `p1_model_training_baseline/run_cnn_baseline_training.py` | Train the network named in the config, LeNet-5 (metrics, curves, confusion matrix); extract the embeddings (84 values) | ❌ Already done (frozen) |
 | 2 | `som_nnsom_training` | `p2_som_training_visualization/run_som_nnsom_training.py` | First the 10x10 and 20x20 robustness maps (`som_*_robustness.yaml`) if not trained yet; then train the SOM; SOM figures; 3 convergence charts; grid-size table | ✅ With `--skip-training` to redraw from the trained SOM |
 | 2 | `cluster_analysis` | `p2_som_training_visualization/run_cluster_analysis.py` | BMUs, purity, entropy, class–neuron intersection; class maps, purity map, class pie/stem; cluster heatmaps | ✅ Yes |
 | 2 | `error_pattern_analysis` | `p2_som_training_visualization/run_error_pattern_analysis.py` | Error geography and hotspots; hotspot images; error maps; error heatmaps; error-pattern robustness (15x15, 10x10, 20x20) and verdict | ✅ After `cluster_analysis` |
@@ -78,6 +78,8 @@ The runners hold no dataset. The dataset comes from the folder of configs: every
 - Fashion-MNIST: `python src/v1_fashion_mnist/component/pipeline/run_all.py --from data_pipeline` (or `bash src/v1_fashion_mnist/shellscripts/run_pipeline.sh`), which calls this `run_all.py` with `--config-dir src/v1_fashion_mnist/component/configs`
 
 A new dataset needs a config folder with its own `base.yaml` (and, if torchvision has not got it yet, one entry in `utils/image_datasets.py`). For Phase 3 and later, that folder also needs its own `phase3_shared_provenance.yaml` (its checkpoint, embeddings and outside-set file, with their SHA-256): every Phase 3 script checks its inputs against the manifest in its own config folder, so a dataset can never be checked against another dataset's files. Result files and keys that MNIST names after itself (`qe_mnist_val_scores.npy`, `"mnist_validation"`) are named after the dataset (`utils/in_distribution.py`), so MNIST's own names are unchanged.
+
+The model works the same way: `model.architecture` in `base.yaml` names one of the models in [`component/models/`](../models/README.md), and `model.short_name` names its results folder. Phases 1, 2 and 4 use whatever model is named there; Phase 3 still expects LeNet-5.
 
 ## Options every runner has
 

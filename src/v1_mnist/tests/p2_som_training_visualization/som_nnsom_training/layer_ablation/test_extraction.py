@@ -23,7 +23,7 @@ def test_both_layers_match_the_phase1_extractor() -> None:
     model = LeNet5().eval()
     images = torch.rand(12, 1, 28, 28)
     loader = torch.utils.data.DataLoader(torch.utils.data.TensorDataset(images), batch_size=5)
-    feats, preds = extract_layers(model, loader, ("fc1", "fc2"), torch.device("cpu"))
+    feats, preds = extract_layers(model, loader, {"fc1": 120, "fc2": 84}, torch.device("cpu"))
     assert feats["fc1"].shape == (12, 120) and feats["fc2"].shape == (12, 84)
     labelled = torch.utils.data.DataLoader(
         torch.utils.data.TensorDataset(images, torch.zeros(12, dtype=torch.long)), batch_size=5)
@@ -37,7 +37,7 @@ def test_reference_check_stops_on_a_difference() -> None:
     x = np.zeros((4, 84), dtype=np.float32)
     p = np.arange(4)
     assert check_reference(x, p, x, p, 1e-4, "val") == 0.0
-    with pytest.raises(RuntimeError, match="differs from Phase 1 by"):
+    with pytest.raises(RuntimeError, match="differ from Phase 1 by"):
         check_reference(x + 1e-3, p, x, p, 1e-4, "val")
     with pytest.raises(RuntimeError, match="predictions differ"):
         check_reference(x, p[::-1], x, p, 1e-4, "val")

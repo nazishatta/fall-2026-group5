@@ -18,7 +18,6 @@ import numpy as np
 import torch
 
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     predict,
     resolve_device,
 )
@@ -58,8 +57,7 @@ def _evaluate_arm(
         checkpoint = settings.checkpoint_path(arm, seed)
         if sha256_file(checkpoint) != record["checkpoint_sha256"]:
             raise RuntimeError(f"{checkpoint.name}: checkpoint differs from the one recorded after training.")
-        model = load_model(torch.load(checkpoint, map_location="cpu"), settings.train.num_classes, device,
-                           settings.train.in_channels, settings.train.image_size)
+        model = settings.train.setup.load(torch.load(checkpoint, map_location="cpu"), settings.train.num_classes, device)
         pred, conf = predict(model, test_x, device)
         np.savez_compressed(settings.prediction_path(arm, seed, "test"), pred=pred, confidence=conf)
         wrong.append(pred != test_y)

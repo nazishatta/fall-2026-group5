@@ -1,9 +1,9 @@
-"""CNN baseline training: train LeNet-5 and extract embeddings.
+"""CNN baseline training: train the network named in the config and extract embeddings.
 
 Steps:
-  1. train_baseline: train LeNet-5, save the best checkpoint, test metrics,
+  1. train_baseline: train the network, save the best checkpoint, test metrics,
      training curves and test confusion matrix.
-  2. extract_embeddings: save the 84-D fc2 embeddings (plus labels, predictions,
+  2. extract_embeddings: save the embeddings (plus labels, predictions,
      confidence, sample IDs) for train, val and test, using the checkpoint from step 1.
 
 Results go to <output_root>/p1_model_training_baseline/cnn_baseline_training/.
@@ -33,8 +33,8 @@ from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.run
 
 
 def main() -> None:
-    """Train the LeNet-5 baseline and extract its embeddings, unless the results exist (command-line entry point)."""
-    parser = base_parser("CNN baseline training: train LeNet-5 and extract embeddings.", CNN_CONFIG)
+    """Train the baseline and extract its embeddings, unless the results exist (command-line entry point)."""
+    parser = base_parser("CNN baseline training: train the network named in the config and extract embeddings.", CNN_CONFIG)
     args = parser.parse_args()
 
     config = load(args.config)
@@ -47,9 +47,9 @@ def main() -> None:
 
     folder = P1 / "cnn_baseline_training"
     steps = [
-        Step("Train LeNet-5, record metrics, curves and confusion matrix",
+        Step("Train the network, record metrics, curves and confusion matrix",
              folder / "train_baseline.py", ["--config", args.config]),
-        Step("Extract fc2 embeddings for train, val and test",
+        Step("Extract embeddings for train, val and test",
              folder / "extract_embeddings.py",
              ["--config", args.config, "--checkpoint", checkpoint.relative_to(REPO_ROOT).as_posix()]),
     ]

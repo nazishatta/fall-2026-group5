@@ -1,6 +1,6 @@
 # Hard example mining (Phase 4)
 
-Three parts. **Pools** decide which training images are hard, before anything is retrained (no CNN is trained, no test split is loaded). **Curriculum comparison** trains LeNet-5 with standard training and with curricula that let the hard pool in gradually. **Order and exclusion** ([`order_and_exclusion/`](order_and_exclusion/README.md)) trains arms that each change only one part of the curriculum.
+Three parts. **Pools** decide which training images are hard, before anything is retrained (no CNN is trained, no test split is loaded). **Curriculum comparison** trains the network named in the config (LeNet-5) with standard training and with curricula that let the hard pool in gradually. **Order and exclusion** ([`order_and_exclusion/`](order_and_exclusion/README.md)) trains arms that each change only one part of the curriculum.
 
 A training image is in the **SOM pool** if any of these is true (rules fixed in `docs/p4_guided_retraining/RETRAINING_PROTOCOL.md`, numbers in `configs/retraining.yaml`):
 

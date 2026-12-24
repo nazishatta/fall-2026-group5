@@ -1,4 +1,4 @@
-"""Extract the penultimate-layer (fc2) embeddings of every split with the trained LeNet-5, with sample IDs and SHA-256 checks."""
+"""Extract the embeddings of every split with the trained network, with sample IDs and SHA-256 checks."""
 
 from __future__ import annotations
 
@@ -15,9 +15,9 @@ PROJECT_ROOT = Path(__file__).resolve().parents[5]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.v1_mnist.component.models.registry import model_setup
 from src.v1_mnist.component.p1_model_training_baseline.data_pipeline.image_dataset import get_dataloaders
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.extractor import FeatureExtractor, save_embeddings
-from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.lenet5 import LeNet5
 from src.v1_mnist.component.utils.config import get_device, load_config, set_seed
 from src.v1_mnist.component.utils.logging import setup_logger
 from src.v1_mnist.component.p1_model_training_baseline.cnn_baseline_training.run_ids import (
@@ -40,6 +40,7 @@ def validate_split(
     arrays: Sequence[np.ndarray],
     expected_rows: int,
     expected_dim: int,
+    num_classes: int,
 ) -> dict[str, Any]:
     """Validate extracted arrays for completeness, finiteness, and correctness."""
     features, labels, preds, sample_ids, confidence, correct = arrays
@@ -69,10 +70,10 @@ def validate_split(
         raise ValueError(f"{split_name} features contain NaN or Inf")
     if not np.isfinite(confidence).all():
         raise ValueError(f"{split_name} confidence contains NaN or Inf")
-    if not np.isin(labels, np.arange(10)).all():
-        raise ValueError(f"{split_name} labels are outside 0..9")
-    if not np.isin(preds, np.arange(10)).all():
-        raise ValueError(f"{split_name} predictions are outside 0..9")
+    if not np.isin(labels, np.arange(num_classes)).all():
+        raise ValueError(f"{split_name} labels are outside 0..{num_classes - 1}")
+    if not np.isin(preds, np.arange(num_classes)).all():
+        raise ValueError(f"{split_name} predictions are outside 0..{num_classes - 1}")
     if len(np.unique(sample_ids)) != expected_rows:
         raise ValueError(f"{split_name} sample IDs are not unique")
     if not np.array_equal(correct, preds == labels):
@@ -98,10 +99,10 @@ def extract_embeddings(
     checkpoint_path: Optional[str | Path] = None,
     config_path: Optional[str | Path] = None,
 ) -> dict[str, Any]:
-    """Extract deterministic penultimate embeddings from trained LeNet-5 model.
+    """Extract deterministic embeddings from the trained model named in the config.
 
     Args:
-        checkpoint_path: Path to best LeNet-5 weights (.pth). Default: the
+        checkpoint_path: Path to the best weights (.pth). Default: the
             checkpoint of the config's run ID (checkpoints/<run.id>.pth).
         config_path: Path to configuration file.
 
@@ -121,6 +122,8 @@ def extract_embeddings(
         )
 
     config = load_config(str(config_path))
+    setup = model_setup(config)
+    num_classes = int(config.dataset.num_classes)
     run_paths = cnn_run_paths(config)
     checkpoint_file = Path(checkpoint_path) if checkpoint_path is not None else run_paths.checkpoint
     if not checkpoint_file.is_file():
@@ -145,23 +148,18 @@ def extract_embeddings(
         config, train_shuffle=False, return_sample_ids=True
     )
 
-    model = LeNet5(
-        num_classes=config.dataset.num_classes,
-        in_channels=int(config.dataset.channels),
-        image_size=int(config.dataset.image_size),
-    ).to(device)
-    state_dict = torch.load(checkpoint_file, map_location=device)
-    model.load_state_dict(state_dict)
-    model.eval()
+    model = setup.load(torch.load(checkpoint_file, map_location=device), num_classes, device)
 
-    extractor = FeatureExtractor(model, layer_name=model.feature_layer_name)
-    logger.info("Extracting embeddings from penultimate layer '%s'", model.feature_layer_name)
+    extractor = FeatureExtractor(model, layer_name=setup.embedding_layer)
+    logger.info("Extracting embeddings from layer '%s' of %s", setup.embedding_layer, setup.architecture)
 
     loaders = [
-        ("train", train_loader, 49000),
-        ("val", val_loader, 10500),
-        ("test", test_loader, 10500),
+        (name, loader, len(loader.dataset))
+        for name, loader in (("train", train_loader), ("val", val_loader), ("test", test_loader))
     ]
+    total = sum(rows for _, _, rows in loaders)
+    if total != int(config.dataset.total_samples):
+        raise ValueError(f"The splits hold {total} images; dataset.total_samples is {config.dataset.total_samples}.")
 
     split_manifest: dict[str, Any] = {}
     saved_files: dict[str, str] = {}
@@ -176,7 +174,8 @@ def extract_embeddings(
             split_name,
             (features, labels, preds, sample_ids, confidence, correct),
             expected_rows,
-            model.feature_dim,
+            setup.embedding_dim,
+            num_classes,
         )
 
         paths = save_embeddings(
@@ -217,9 +216,9 @@ def extract_embeddings(
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "checkpoint_path": str(checkpoint_file.resolve().relative_to(PROJECT_ROOT)),
         "checkpoint_sha256": sha256_file(checkpoint_file),
-        "target_layer": model.feature_layer_name,
-        "feature_dim": model.feature_dim,
-        "num_classes": config.dataset.num_classes,
+        "target_layer": setup.embedding_layer,
+        "feature_dim": setup.embedding_dim,
+        "num_classes": num_classes,
         "splits": split_manifest,
         "manifest_files": saved_files,
     }
@@ -235,7 +234,7 @@ def extract_embeddings(
 def main() -> None:
     """Extract the embeddings of every split with the trained network (command-line entry point)."""
     parser = argparse.ArgumentParser(
-        description="Extract deterministic, traceable LeNet-5 embeddings"
+        description="Extract deterministic, traceable embeddings"
     )
     parser.add_argument(
         "--config",
