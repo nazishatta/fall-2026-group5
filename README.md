@@ -179,7 +179,7 @@ Every folder has a README that says what is in it.
 | [`research_paper/`](research_paper/Latex/README.md)            | The journal paper: LaTeX source, figures and submission package                               |
 | [`presentation/`](presentation/README.md)                      | Preliminary and final slides, and the poster                                                  |
 | [`demo/`](demo/README.md)                                      | Pipeline diagram, interactive SOM reports and the one-minute project video                    |
-| [`proposals/`](proposals/README.md)                            | The project proposal and the group proposal                                                   |
+| [`proposals/`](proposals/README.md)                            | The project proposal, the group proposal and its additions                                    |
 | [`.github/workflows/`](.github/workflows/README.md)            | The automatic test run on every push and pull request                                         |
 
 ## Reproducibility
