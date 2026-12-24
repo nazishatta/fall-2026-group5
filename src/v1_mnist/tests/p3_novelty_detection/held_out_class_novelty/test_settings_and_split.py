@@ -44,7 +44,7 @@ def test_config_matches_the_protocol() -> None:
     assert settings.auroc_margin == 0.01 and settings.bootstrap_seed == 42
     assert (
         settings.run_id
-        == "held_out_class_novelty_balanced_lenet5_som15x15_nb11_ep250_s42_class_disjoint_v5"
+        == "held_out_class_novelty_balanced_lenet5_som15x15_nb11_ep250_s42_class_disjoint_v6"
     )
     assert settings.split_ids == (1, 2)
 

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Novelty detection on held-out classes (Phase 3, near novelty): train on 8 classes, treat the other 2 as novel.
+# Novelty detection on held-out classes (Phase 3, near novelty): train on 3 known classes per split, treat 2 held-out classes as novel.
 # Protocol: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V5.md
 #
 # Training and validation images of the frozen split only; the MNIST test split is never read.
@@ -10,7 +10,7 @@
 run:
   name: held_out_class_novelty_balanced
   # Run folder: <name>_lenet5_som<H>x<W>_nb<N>_ep<E>_s<seed>[_<revision>]. Empty for the first run.
-  revision: "class_disjoint_v5"
+  revision: "class_disjoint_v6"
 
 inputs:
   cnn_config: src/v1_mnist/component/configs/cnn_baseline.yaml   # training recipe and MNIST folder
