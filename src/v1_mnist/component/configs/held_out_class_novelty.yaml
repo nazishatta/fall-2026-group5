@@ -1,6 +1,6 @@
 # ==============================================================================
 # Novelty detection on held-out classes (Phase 3, near novelty): train on 3 known classes per split, treat 2 held-out classes as novel.
-# Protocol: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V5.md
+# Protocol: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md
 #
 # Training and validation images of the frozen split only; the MNIST test split is never read.
 # The network recipe comes from cnn_baseline.yaml and the map recipe from som.yaml, so nothing is tuned here.
@@ -20,7 +20,7 @@ paths:
   output_root: ./outputs/v1_mnist/p3_novelty_detection/held_out_class_novelty
 
 protocol:
-  document: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V5.md
+  document: src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md
 
 splits:
   # Drawn once with numpy default_rng(generation_seed); the code re-draws them and stops if they differ.
