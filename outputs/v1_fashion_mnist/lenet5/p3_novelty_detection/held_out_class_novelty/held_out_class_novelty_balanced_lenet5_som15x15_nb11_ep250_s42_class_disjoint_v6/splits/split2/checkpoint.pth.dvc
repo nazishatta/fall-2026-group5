@@ -1,0 +1,5 @@
+outs:
+- md5: 544b1d322183bb796fd67a7956163c01
+  size: 248245
+  hash: md5
+  path: checkpoint.pth

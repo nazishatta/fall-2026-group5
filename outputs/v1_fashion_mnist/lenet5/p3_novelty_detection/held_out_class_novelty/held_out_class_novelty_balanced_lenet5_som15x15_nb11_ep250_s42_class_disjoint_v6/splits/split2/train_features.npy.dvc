@@ -1,0 +1,5 @@
+outs:
+- md5: 7e580e1bedd4dd0beea414dac05610df
+  size: 4939328
+  hash: md5
+  path: train_features.npy

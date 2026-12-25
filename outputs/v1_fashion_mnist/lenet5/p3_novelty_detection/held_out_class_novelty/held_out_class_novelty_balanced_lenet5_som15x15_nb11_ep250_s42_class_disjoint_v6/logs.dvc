@@ -1,0 +1,6 @@
+outs:
+- md5: fc2d66865b5a89bc06a081371c4eae5e.dir
+  size: 6028
+  nfiles: 2
+  hash: md5
+  path: logs
