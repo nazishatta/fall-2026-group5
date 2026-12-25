@@ -22,7 +22,7 @@ These were written **before** the results they govern. They are our evidence tha
 - the rules part of `p2_som_training_visualization/som_nnsom_training/SOM_GRID_SELECTION_PROTOCOL.md` (everything before "Recorded outcome")
 - `p2_som_training_visualization/error_pattern_analysis/ERROR_PATTERN_ROBUSTNESS_CRITERIA.md`
 - `p4_guided_retraining/RETRAINING_PROTOCOL.md` (fingerprint in `retraining_protocol_stamp.txt`)
-- the rules parts of the other protocols (`SOM_REANALYSIS_PROTOCOL.md`, `NOVELTY_AFTER_RETRAINING_PROTOCOL.md`, `HELD_OUT_CLASS_NOVELTY_PROTOCOL.md`, `OPTUNA_TUNING_PROTOCOL.md`, `MSP_ARM_ADDENDUM.md`); only their outcome sections are filled in after the run
+- the rules parts of the other protocols (`SOM_REANALYSIS_PROTOCOL.md`, `NOVELTY_AFTER_RETRAINING_PROTOCOL.md`, `HELD_OUT_CLASS_NOVELTY_PROTOCOL.md` (historical), `HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md` (current, frozen before execution), `OPTUNA_TUNING_PROTOCOL.md`, `MSP_ARM_ADDENDUM.md`); only their outcome sections are filled in after the run
 
 Moving a file to another folder does not change its text, so its fingerprint still matches.
 

@@ -7,3 +7,8 @@ Written documents for this step: protocols written before the runs, results and 
 | File | What it is |
 |---|---|
 | `HELD_OUT_CLASS_NOVELTY_PROTOCOL.md` | Protocol: novelty detection on held-out classes (Phase 3, near novelty) |
+
+
+## Current protocol: class-disjoint V6
+
+The current [V6 protocol](HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md) supersedes the historical five-split design for Issue #71. Both datasets use two class-disjoint assignments, each with 3 known and 2 unknown classes. Paired class-stratified bootstrap intervals are conditional on the fixed assignments and fitted models. The project test split was not used. Historical protocols and results remain preserved.

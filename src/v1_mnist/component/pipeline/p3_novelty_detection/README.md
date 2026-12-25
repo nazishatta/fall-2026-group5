@@ -6,7 +6,7 @@ One runner per Phase 3 step, named after the step folder it runs (`run_<step>.py
 
 | File | What it is |
 |---|---|
-| `run_held_out_class_novelty.py` ▶ | Novelty detection on held-out classes (Phase 3, near novelty): train on 6 digits, treat the other 4 as novel. |
+| `run_held_out_class_novelty.py` ▶ | Novelty detection on held-out classes (Phase 3, near novelty): V6 uses two class-disjoint assignments, each with 3 known and 2 unknown classes. |
 | `run_novelty_benchmark.py` ▶ | Novelty benchmark: SVHN comparison against the required baselines. |
 | `run_qe_novelty_detection.py` ▶ | QE novelty detection: quantization-error scoring and external OOD evaluation. |
 | `run_u_matrix_analysis.py` ▶ | U-Matrix analysis of the frozen SOM as a novelty signal. |

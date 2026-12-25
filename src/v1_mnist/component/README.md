@@ -26,7 +26,7 @@ python src/v1_mnist/component/pipeline/p2_som_training_visualization/run_cluster
 | **3: Novelty Detection** | [`p3_novelty_detection/qe_novelty_detection/`](p3_novelty_detection/qe_novelty_detection/README.md) | Quantization error as a novelty score, MNIST against SVHN |
 | | [`p3_novelty_detection/u_matrix_analysis/`](p3_novelty_detection/u_matrix_analysis/README.md) | U-Matrix novelty score, where SVHN lands on the map |
 | | [`p3_novelty_detection/novelty_benchmark/`](p3_novelty_detection/novelty_benchmark/README.md) | QE and U-Matrix against seven other detectors, with paired intervals |
-| | [`p3_novelty_detection/held_out_class_novelty/`](p3_novelty_detection/held_out_class_novelty/README.md) | Harder test: train on 6 digits, detect the other 4 |
+| | [`p3_novelty_detection/held_out_class_novelty/`](p3_novelty_detection/held_out_class_novelty/README.md) | Near novelty (V6): two class-disjoint assignments, each with 3 known and 2 unknown classes |
 | **4: Guided Retraining** | [`p4_guided_retraining/hard_example_mining/`](p4_guided_retraining/hard_example_mining/README.md) | Which training images are hard; equal-size SOM, max-softmax and random pools; curriculum comparison |
 | | [`p4_guided_retraining/targeted_augmentation/`](p4_guided_retraining/targeted_augmentation/README.md) | Altered copies of the hard images, retraining arms, hotspot and elsewhere error |
 | | [`p4_guided_retraining/som_reanalysis/`](p4_guided_retraining/som_reanalysis/README.md) | New SOMs on the retrained CNNs, old map against new map |
