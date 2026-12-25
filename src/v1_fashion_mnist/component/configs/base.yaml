@@ -40,6 +40,12 @@ model:
   display_name: LeNet    # used in figure titles
   feature_layer: fc2
   feature_dim: 84
+  pretrained: false       # true: start from the pretrained weights the model's file names
+  input:                  # what the network sees; every batch is changed to this before the first layer
+    channels: 1
+    image_size: 28
+    mean: null            # one value per channel, e.g. of the pretrained weights; null keeps pixels in [0, 1]
+    std: null
 
 training:
   epochs: 20

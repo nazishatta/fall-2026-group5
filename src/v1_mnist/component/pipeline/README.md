@@ -9,13 +9,14 @@ Run every command from the code root: the folder that holds `src/` and `outputs/
 | Phase | Step (`run_all.py` name) | Runner | What it does | Run it? |
 |---|---|---|---|---|
 | 1 | `data_pipeline` | `p1_model_training_baseline/run_data_pipeline.py` | Environment check; MNIST split, class-distribution charts, sample images, `split_stats.json` | ❌ Already done (frozen) |
-| 1 | `cnn_baseline_training` | `p1_model_training_baseline/run_cnn_baseline_training.py` | Train LeNet-5 (metrics, curves, confusion matrix); extract the 84-D embeddings | ❌ Already done (frozen) |
+| 1 | `cnn_baseline_training` | `p1_model_training_baseline/run_cnn_baseline_training.py` | Train the network named in the config, LeNet-5 (metrics, curves, confusion matrix); extract the embeddings (84 values) | ❌ Already done (frozen) |
 | 2 | `som_nnsom_training` | `p2_som_training_visualization/run_som_nnsom_training.py` | First the 10x10 and 20x20 robustness maps (`som_*_robustness.yaml`) if not trained yet; then train the SOM; SOM figures; 3 convergence charts; grid-size table | ✅ With `--skip-training` to redraw from the trained SOM |
 | 2 | `cluster_analysis` | `p2_som_training_visualization/run_cluster_analysis.py` | BMUs, purity, entropy, class–neuron intersection; class maps, purity map, class pie/stem; cluster heatmaps | ✅ Yes |
 | 2 | `error_pattern_analysis` | `p2_som_training_visualization/run_error_pattern_analysis.py` | Error geography and hotspots; hotspot images; error maps; error heatmaps; error-pattern robustness (15x15, 10x10, 20x20) and verdict | ✅ After `cluster_analysis` |
 | 2 | (report) | `p2_som_training_visualization/run_interactive_report.py` | Interactive HTML report | ✅ Yes |
 | 2 | `error_pattern_baselines` | `p2_som_training_visualization/run_error_pattern_baselines.py --stage all` | k-means cells, kNN impurity and max-softmax against the SOM's error hotspots | ✅ Skipped if its results exist |
 | 2 | `error_detector_budget` | `p2_som_training_visualization/run_error_detector_budget.py` | Same-budget comparison of the error detectors (exploratory) | ✅ Skipped if its results exist |
+| 2 | `hotspot_cross_fitting` | `p2_som_training_visualization/run_hotspot_cross_fitting.py` | Hotspot concentration and error-detector AUROC with every validation image measured once, and intervals over images (`HOTSPOT_CROSS_FITTING_PROTOCOL.md`) | ✅ Skipped if its results exist |
 | 2 | `grid_comparison` | `p2_som_training_visualization/run_grid_comparison.py --stage all` | Pre-registered grid comparison: 10x10, 15x15 and 20x20 maps on predicting held-out CNN mistakes (MNIST also checks the original run) | ✅ Skipped if its results exist |
 | 2 | `som_optuna` | `component/p2_som_training_visualization/som_nnsom_training/optuna_grid_tuning.py`, `optuna_confirmation.py` | Optuna search for every grid in `som_optuna.yaml`, the 5-seed confirmation of each, the summary table | ✅ Skipped if the summary table exists |
 | 2 | `feature_layer_ablation` | `p2_som_training_visualization/run_feature_layer_ablation.py` | fc1 against fc2: `--stage extract`, `som`, `compare` | ✅ Skipped if its results exist |
@@ -23,6 +24,7 @@ Run every command from the code root: the folder that holds `src/` and `outputs/
 | 3 | `novelty_statements` | `component/p3_novelty_detection/novelty_benchmark/run_novelty_statements.py` | The six novelty scores in one run: the proposal's RQ3 and RQ4 (RQ4 against the best of max-softmax, energy, Mahalanobis and kNN), and statements O1 to O4 where the dataset's protocol states them | ✅ Skipped if its results exist |
 | 3 | `held_out_class_novelty` | `p3_novelty_detection/run_held_out_class_novelty.py` | Near novelty with held-out classes: `--stage run`, then `compare` | ✅ Skipped if its results exist |
 | 4 | `guided_retraining` | `p4_guided_retraining/run_hard_example_mining.py`, `run_targeted_augmentation.py`, `run_curriculum_comparison.py` | Hard-image pools; transform `check`; both experiments `train` and `summary` (validation only) | ✅ Skipped if its results exist |
+| 4 | `curriculum_order_exclusion` | `p4_guided_retraining/run_curriculum_order_exclusion.py` | Curriculum learning with one arm that only changes the order and one that only leaves images out, each with a random control (5 seeds, validation only; no test stage) | ✅ `--stage train`, `summary` |
 | 4 | (protocol, by hand) | `p4_guided_retraining/run_protocol_stamp.py --config CONFIG` | Fill in the macro-F1 guard, then freeze the retraining protocol. **`run_all.py` never does this** | ✅ Once, before the next row |
 | 4 | `guided_retraining_test` | the same two experiment runners, `run_som_reanalysis.py`, `run_novelty_after_retraining.py` | The single test pass and its breakdown; SOM re-analysis (and the max-softmax arm, if configured); novelty after retraining | ✅ Only when asked for by name; refuses without the stamp |
 | 4 | `hard_example_mining` | `p4_guided_retraining/run_hard_example_mining.py` | Decide which training images are hard; SOM, max-softmax and random pool tables (training images only, no CNN trained, test split never loaded) | ✅ Once per run ID; a new `run.revision` in `configs/retraining.yaml` for a new run |
@@ -76,6 +78,8 @@ The runners hold no dataset. The dataset comes from the folder of configs: every
 - Fashion-MNIST: `python src/v1_fashion_mnist/component/pipeline/run_all.py --from data_pipeline` (or `bash src/v1_fashion_mnist/shellscripts/run_pipeline.sh`), which calls this `run_all.py` with `--config-dir src/v1_fashion_mnist/component/configs`
 
 A new dataset needs a config folder with its own `base.yaml` (and, if torchvision has not got it yet, one entry in `utils/image_datasets.py`). For Phase 3 and later, that folder also needs its own `phase3_shared_provenance.yaml` (its checkpoint, embeddings and outside-set file, with their SHA-256): every Phase 3 script checks its inputs against the manifest in its own config folder, so a dataset can never be checked against another dataset's files. Result files and keys that MNIST names after itself (`qe_mnist_val_scores.npy`, `"mnist_validation"`) are named after the dataset (`utils/in_distribution.py`), so MNIST's own names are unchanged.
+
+The model works the same way: `model.architecture` in `base.yaml` names one of the models in [`component/models/`](../models/README.md), and `model.short_name` names its results folder. Phases 1, 2 and 4 use whatever model is named there; Phase 3 still expects LeNet-5.
 
 ## Options every runner has
 

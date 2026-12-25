@@ -70,7 +70,7 @@ def build_payload(
         _clust, bmu, bmu_dist = assign_bmus(som, feats)
 
         # Show feature values in the SOM's own (MinMax-scaled, -1..1) input
-        # space: same scale as the weights / component planes, and raw fc2
+        # space: same scale as the weights / component planes, and raw embedding
         # dims range from ~1e-4 to ~20, which makes a shared raw axis useless.
         # Map colours are unchanged (MinMax is affine per dimension).
         norm = getattr(som, "norm_func", None)

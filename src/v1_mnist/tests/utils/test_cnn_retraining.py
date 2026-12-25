@@ -11,6 +11,7 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
+from src.v1_mnist.component.utils import cnn_retraining  # noqa: E402
 from src.v1_mnist.component.utils.cnn_retraining import predict, train_cnn  # noqa: E402
 from src.v1_mnist.component.utils.retraining_plans import ArmPlan, standard_plan  # noqa: E402
 from src.v1_mnist.component.utils.retraining_runs import run_arm_seed  # noqa: E402
@@ -64,6 +65,33 @@ def test_same_seed_gives_the_same_training() -> None:
     first = train_cnn(x, y, x, y, hot, lambda _e: every, SETTINGS, seed=5, device=CPU)
     second = train_cnn(x, y, x, y, hot, lambda _e: every, SETTINGS, seed=5, device=CPU)
     assert [h["val_accuracy"] for h in first.history] == [h["val_accuracy"] for h in second.history]
+
+
+class _OnlyBatches:
+    """Images that can be read batch by batch but have no ``to``, so they cannot be moved all at once."""
+
+    def __init__(self, images: torch.Tensor) -> None:
+        """Keep the images and an empty record of the batch sizes."""
+        self.images, self.sizes = images, []
+
+    def __getitem__(self, rows: torch.Tensor) -> torch.Tensor:
+        """The images of one batch."""
+        self.sizes.append(len(rows))
+        return self.images[rows]
+
+
+def test_training_images_reach_the_device_batch_by_batch(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The whole training set must not be put on the GPU at once."""
+    x, y = _digits()
+    every = np.arange(len(y))
+    normal = train_cnn(x, y, x[:9], y[:9], None, lambda _e: every, SETTINGS, seed=2, device=CPU)
+    wrapped = _OnlyBatches(cnn_retraining.network_input(x))
+    real = cnn_retraining.network_input
+    monkeypatch.setattr(cnn_retraining, "network_input", lambda images: wrapped if images is x else real(images))
+    batched = train_cnn(x, y, x[:9], y[:9], None, lambda _e: every, SETTINGS, seed=2, device=CPU)
+    assert max(wrapped.sizes) == SETTINGS.batch_size
+    assert sum(wrapped.sizes) == len(y) * SETTINGS.epochs
+    assert batched.history == normal.history
 
 
 def test_predict_returns_a_digit_and_a_confidence_per_image() -> None:

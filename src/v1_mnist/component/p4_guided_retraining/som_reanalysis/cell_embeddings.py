@@ -1,7 +1,7 @@
 """Stage 1: embeddings of the training and validation images from each retrained CNN.
 
 Needs PyTorch. The model is rebuilt from the saved checkpoint (its SHA-256 was checked by
-``run_state``), the ``fc2`` layer is read like in Phase 1, and the predictions found on the way must
+``run_state``), the embedding layer is read like in Phase 1, and the predictions found on the way must
 match the validation predictions saved after the retraining.
 """
 
@@ -23,7 +23,6 @@ from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.settings import 
     embeddings_folder,
 )
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     network_input,
     resolve_device,
 )
@@ -56,7 +55,7 @@ def extract_cell(settings: ReanalysisSettings, arm: str, seed: int, train: Split
 
     checkpoint = retr.checkpoint_path(arm, seed)
     state = torch.load(checkpoint, map_location="cpu")
-    model = load_model(state, retr.train.num_classes, device, retr.train.in_channels, retr.train.image_size)
+    model = retr.train.setup.load(state, retr.train.num_classes, device)
     train_x, _ = _extract(model, train, settings, device)
     val_x, val_pred = _extract(model, val, settings, device)
 

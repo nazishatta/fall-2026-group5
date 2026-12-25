@@ -8,6 +8,7 @@ Where the CNN's mistakes sit on the map (Phase 2, RQ2). Code: `src/v1_mnist/comp
 | `robustness/` | The held-out hotspot check on the 10x10, 15x15 and 20x20 maps, and the verdict |
 | [`error_pattern_baselines/`](error_pattern_baselines/README.md) | SOM error cells against k-means cells, nearest-neighbour impurity and max-softmax |
 | [`error_detector_budget/`](error_detector_budget/README.md) | The same detectors compared at the same share of flagged images |
+| [`hotspot_cross_fitting/`](hotspot_cross_fitting/README.md) | Hotspot concentration and error detection with every validation image measured once, and 95% intervals |
 | `figures/` (+ `figures.dvc`) | Error-rate and complex error maps (PDF) |
 
 Large files and figures are kept with DVC; the `.json` and `.csv` results are in git.

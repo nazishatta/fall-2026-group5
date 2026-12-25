@@ -1,13 +1,15 @@
-"""Stage 1: fc1 and fc2 embeddings of the Phase 1 LeNet-5 for training, validation and SVHN test images.
+"""Stage 1: embeddings of two layers of the Phase 1 network for training, validation and SVHN test images.
 
-Needs PyTorch. Both layers are read in one pass (output of the linear layer before the ReLU, as in Phase 1).
-The fc2 embeddings must equal the frozen Phase 1 embeddings and give the same validation predictions; this
-checks that the images and the network are exactly those of Phase 1. The MNIST test split is not loaded.
+Needs PyTorch. Both layers are read in one pass (each layer's own output, as in Phase 1; for LeNet-5's fc1 and
+fc2 that is before the ReLU). The embeddings of the reference layer, the one Phase 1 used, must equal the
+frozen Phase 1 embeddings and give the same validation predictions; this checks that the images
+and the network are exactly those of Phase 1. The test split is not loaded.
 """
 
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from typing import Any
 
 import numpy as np
@@ -19,15 +21,12 @@ from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.lay
     start_run,
 )
 from src.v1_mnist.component.p2_som_training_visualization.som_nnsom_training.layer_ablation.settings import (
-    LAYER_DIMS,
-    REFERENCE_LAYER,
     AblationSettings,
 )
 from src.v1_mnist.component.p3_novelty_detection.qe_novelty_detection.ood_adapters import (
     svhn_test_loader,
 )
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     network_input,
     resolve_device,
 )
@@ -38,13 +37,13 @@ from src.v1_mnist.component.utils.som_io import sha256_file
 log = logging.getLogger("v1_mnist.feature_layer_ablation")
 
 
-def extract_layers(model: torch.nn.Module, loader: Any, layers: tuple[str, ...],
+def extract_layers(model: torch.nn.Module, loader: Any, layer_dims: Mapping[str, int],
                    device: torch.device) -> tuple[dict[str, np.ndarray], np.ndarray]:
-    """Outputs of the named modules and the predictions, for every image of ``loader`` in order."""
+    """Outputs of the modules in ``layer_dims`` (name: values per image) and the predictions, in image order."""
     modules = dict(model.named_modules())
-    store: dict[str, list[np.ndarray]] = {name: [] for name in layers}
+    store: dict[str, list[np.ndarray]] = {name: [] for name in layer_dims}
     handles = [modules[name].register_forward_hook(
-        lambda _m, _i, out, name=name: store[name].append(out.detach().cpu().numpy())) for name in layers]
+        lambda _m, _i, out, name=name: store[name].append(out.detach().flatten(1).cpu().numpy())) for name in layer_dims]
     preds: list[np.ndarray] = []
     model.eval()
     try:
@@ -54,21 +53,21 @@ def extract_layers(model: torch.nn.Module, loader: Any, layers: tuple[str, ...],
     finally:
         for h in handles:
             h.remove()
-    feats = {name: np.concatenate(store[name]).astype(np.float32) for name in layers}
+    feats = {name: np.concatenate(store[name]).astype(np.float32) for name in layer_dims}
     for name, x in feats.items():
-        if x.shape[1] != LAYER_DIMS[name]:
-            raise RuntimeError(f"{name}: expected {LAYER_DIMS[name]} numbers per image, got {x.shape[1]}.")
+        if x.shape[1] != layer_dims[name]:
+            raise RuntimeError(f"{name}: expected {layer_dims[name]} numbers per image, got {x.shape[1]}.")
     return feats, np.concatenate(preds).astype(np.int64)
 
 
-def check_reference(fc2: np.ndarray, preds: np.ndarray, frozen: np.ndarray, frozen_preds: np.ndarray,
+def check_reference(embeddings: np.ndarray, preds: np.ndarray, frozen: np.ndarray, frozen_preds: np.ndarray,
                     tolerance: float, split: str) -> float:
-    """Largest |fc2 - Phase 1 fc2|; stops if it is above ``tolerance`` or a prediction differs."""
-    if fc2.shape != frozen.shape:
-        raise RuntimeError(f"{split}: fc2 shape {fc2.shape} differs from Phase 1 {frozen.shape}.")
-    diff = float(np.max(np.abs(fc2.astype(np.float64) - frozen.astype(np.float64))))
+    """Largest |embedding - Phase 1 embedding|; stops if it is above ``tolerance`` or a prediction differs."""
+    if embeddings.shape != frozen.shape:
+        raise RuntimeError(f"{split}: embedding shape {embeddings.shape} differs from Phase 1 {frozen.shape}.")
+    diff = float(np.max(np.abs(embeddings.astype(np.float64) - frozen.astype(np.float64))))
     if diff > tolerance:
-        raise RuntimeError(f"{split}: fc2 differs from Phase 1 by {diff:.2e} (allowed {tolerance:.0e}).")
+        raise RuntimeError(f"{split}: the embeddings differ from Phase 1 by {diff:.2e} (allowed {tolerance:.0e}).")
     if not np.array_equal(preds, frozen_preds):
         raise RuntimeError(f"{split}: predictions differ from Phase 1.")
     return diff
@@ -83,22 +82,26 @@ def run_extraction(settings: AblationSettings) -> None:
     check_frozen_files(settings)
     device = resolve_device(settings.device)
     state = torch.load(settings.checkpoint, map_location="cpu", weights_only=True)
-    model = load_model(state, settings.num_classes, device, settings.dataset.channels, settings.dataset.image_size)
+    model = settings.model.load(state, settings.num_classes, device)
+    layer_dims = {layer: settings.model.model.layer_dims[layer] for layer in settings.layers}
+    reference = settings.reference_layer
+    difference_key = f"{reference}_max_abs_difference"
     train, val = load_train_val_images(settings.data_root, settings.embeddings_dir, settings.dataset)
 
-    record: dict[str, Any] = {"layers": list(settings.layers), "fc2_max_abs_difference": {}}
+    record: dict[str, Any] = {"layers": list(settings.layers), difference_key: {}}
     sources = {
         "train": DataLoader(TensorDataset(network_input(train.images)), batch_size=settings.batch_size),
         "val": DataLoader(TensorDataset(network_input(val.images)), batch_size=settings.batch_size),
-        "svhn": svhn_test_loader(settings.svhn_file, settings.image_size, settings.batch_size),
+        "svhn": svhn_test_loader(settings.svhn_file, settings.image_size, settings.batch_size,
+                                 channels=settings.dataset.channels),
     }
     for split, loader in sources.items():
-        feats, preds = extract_layers(model, loader, settings.layers, device)
+        feats, preds = extract_layers(model, loader, layer_dims, device)
         if split in ("train", "val"):
             frozen = np.load(settings.embeddings_dir / f"{split}_features.npy")
             frozen_preds = np.load(settings.embeddings_dir / f"{split}_preds.npy")
-            record["fc2_max_abs_difference"][split] = check_reference(
-                feats[REFERENCE_LAYER], preds, frozen, frozen_preds, settings.fc2_tolerance, split)
+            record[difference_key][split] = check_reference(
+                feats[reference], preds, frozen, frozen_preds, settings.reference_tolerance, split)
         for layer, x in feats.items():
             path = settings.embedding_path(layer, split)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,4 +111,4 @@ def run_extraction(settings: AblationSettings) -> None:
         log.info("%s: %d images extracted.", split, len(preds))
     record["checkpoint_sha256"] = sha256_file(settings.checkpoint)
     write_json(settings.extraction_path, record)   # written last: marks the stage as done
-    log.info("fc2 matches Phase 1 (largest difference %s).", record["fc2_max_abs_difference"])
+    log.info("%s matches Phase 1 (largest difference %s).", reference, record[difference_key])

@@ -2,6 +2,7 @@
 
   Phase 2  error_pattern_baselines   SOM error cells against k-means and the other baselines
            error_detector_budget     the same-budget comparison of the error detectors
+           hotspot_cross_fitting     hotspot concentration with every image measured once, and its interval
            som_optuna                Optuna search per grid, 5-seed confirmation, summary table
            feature_layer_ablation    fc1 against fc2: embeddings, 2 x 5 SOMs, comparison
   Phase 3  (novelty_detection: the three Phase 3 runners, planned in run_all.py)
@@ -9,6 +10,7 @@
                                      where the dataset's protocol states them)
            held_out_class_novelty    one network and map per held-out split, then the comparison
   Phase 4  guided_retraining         pools, transform check, both experiments trained and summarised
+           curriculum_order_exclusion  curriculum learning with one arm per change: order only, exclusion only
            guided_retraining_test    the single test pass, breakdown, SOM re-analysis, novelty after retraining
 
 Every step reads its configs from the dataset's config folder (``--config-dir``); a step whose
@@ -140,6 +142,12 @@ def _error_detector_budget(d: str) -> list[Step]:
                  ["--config", f"{d}/error_detector_budget.yaml"])]
 
 
+def _hotspot_cross_fitting(d: str) -> list[Step]:
+    """Pipeline step of the cross-fitted hotspot statistics."""
+    return [Step("hotspot_cross_fitting", P2 / "run_hotspot_cross_fitting.py",
+                 ["--config", f"{d}/hotspot_cross_fitting.yaml"])]
+
+
 def _grid_comparison(d: str) -> list[Step]:
     """Pipeline step of the grid comparison."""
     return [Step("grid_comparison", P2 / "run_grid_comparison.py",
@@ -198,6 +206,20 @@ def _guided_retraining(d: str) -> list[Step]:
     ]
 
 
+def _order_exclusion_results(d: str) -> list[Path]:
+    """Result files of the order-and-exclusion experiment."""
+    from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.order_and_exclusion.settings import (
+        load_order_exclusion_settings,
+    )
+    return [load_order_exclusion_settings(f"{d}/curriculum_order_exclusion.yaml", REPO_ROOT).results_path]
+
+
+def _curriculum_order_exclusion(d: str) -> list[Step]:
+    """Pipeline steps of the order-and-exclusion experiment (the test split is not read)."""
+    return _staged("curriculum_order_exclusion", P4 / "run_curriculum_order_exclusion.py",
+                   f"{d}/curriculum_order_exclusion.yaml", ("train", "summary"))
+
+
 def _test_pass_markers(d: str, section: str) -> dict[str, Path | None]:
     """Completion markers of the test pass and its breakdown for one retraining experiment."""
     folder = _marker(lambda: _experiment(d, section).output_dir)
@@ -253,6 +275,14 @@ def _budget_results(d: str) -> list[Path]:
         load_budget_settings,
     )
     return [load_budget_settings(f"{d}/error_detector_budget.yaml", REPO_ROOT).output_dir / "results.json"]
+
+
+def _cross_fitting_results(d: str) -> list[Path]:
+    """Result files of the cross-fitted hotspot statistics."""
+    from src.v1_mnist.component.p2_som_training_visualization.error_pattern_analysis.cross_fitting.settings import (
+        load_cross_fitting_settings,
+    )
+    return [load_cross_fitting_settings(f"{d}/hotspot_cross_fitting.yaml", REPO_ROOT).results_path]
 
 
 def _grid_results(d: str) -> list[Path]:
@@ -326,6 +356,7 @@ def _test_results(d: str) -> list[Path]:
 PHASE2_STUDY_STEPS = (
     StudyStep("error_pattern_baselines", ("error_pattern_baselines.yaml",), _error_pattern_baselines, _baseline_results),
     StudyStep("error_detector_budget", ("error_detector_budget.yaml",), _error_detector_budget, _budget_results),
+    StudyStep("hotspot_cross_fitting", ("hotspot_cross_fitting.yaml",), _hotspot_cross_fitting, _cross_fitting_results),
     StudyStep("grid_comparison", ("grid_comparison.yaml",), _grid_comparison, _grid_results),
     StudyStep("som_optuna", ("som_optuna.yaml",), _som_optuna, _optuna_results),
     StudyStep("feature_layer_ablation", ("feature_layer_ablation.yaml",), _feature_layer_ablation, _ablation_results),
@@ -334,6 +365,8 @@ LATER_STUDY_STEPS = (
     StudyStep("novelty_statements", ("novelty_statements.yaml",), _novelty_statements, _statements_results),
     StudyStep("held_out_class_novelty", ("held_out_class_novelty.yaml",), _held_out_class_novelty, _held_out_results),
     StudyStep("guided_retraining", ("retraining.yaml",), _guided_retraining, _retraining_results),
+    StudyStep("curriculum_order_exclusion", ("retraining.yaml", "curriculum_order_exclusion.yaml"),
+              _curriculum_order_exclusion, _order_exclusion_results),
     StudyStep("guided_retraining_test",
               ("retraining.yaml", "som_reanalysis.yaml", "novelty_after_retraining.yaml"), _guided_retraining_test,
               _test_results),

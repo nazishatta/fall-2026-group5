@@ -1,0 +1,36 @@
+# Fashion-MNIST settings. Made from src/v1_mnist/component/configs/hotspot_cross_fitting.yaml with only the
+# dataset-specific values changed (paths).
+# ==============================================================================
+# Cross-fitted hotspot statistics (Phase 2: SOM training and visualization)
+# One split of the validation images; hotspots chosen on one half are measured on the other, in both
+# directions, so every image is measured once. Rules, written before running:
+# src/v1_mnist/docs/p2_som_training_visualization/error_pattern_analysis/HOTSPOT_CROSS_FITTING_PROTOCOL.md
+# Validation split only; the test split is never loaded. The maps, the hotspot rule, min_errors and alpha
+# come from the SOM config, the k-means cells and the kNN setting from the baselines config below.
+# ==============================================================================
+
+run:
+  name: hotspot_cross_fitting
+  # Run folder: <name>_som_<height>x<width>[_<revision>]. Leave the revision empty for the first run.
+  # Set a new one (r2, r3, ...) for every new or changed run: results are never overwritten.
+  revision: ""
+  # exploratory: this dataset's hotspot results were known before the rule was written.
+  # pre_specified: the rule was committed before any hotspot result of this dataset was seen.
+  status: exploratory
+
+inputs:
+  baselines_config: src/v1_fashion_mnist/component/configs/error_pattern_baselines.yaml
+
+paths:
+  output_root: ./outputs/v1_fashion_mnist/p2_som_training_visualization/error_pattern_analysis/hotspot_cross_fitting
+
+# Fixed in advance in the protocol: do not change.
+split:
+  seed: 20261221
+chance_baseline:
+  shuffles: 1000
+  seed_base: 9000
+bootstrap:
+  resamples: 5000
+  seed: 2026
+  confidence: 0.95

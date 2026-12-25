@@ -142,7 +142,7 @@ def main() -> None:
         int(model_metrics["som"]["grid_width"]),
     )
 
-    # Same top-variance fc2 dimensions visualize_som.py uses
+    # Same top-variance embedding dimensions visualize_som.py uses
     scaled_train = data.scaler.transform(data.train.features)
     n_top = int(config.visualization.top_embedding_features)
     top_features = top_variance_features(scaled_train, n_features=n_top)
@@ -153,7 +153,7 @@ def main() -> None:
     logger.info("Model: %s", model_name)
     logger.info("Grid:  %dx%d", *grid)
     logger.info("Detail split: %s", detail_split)
-    logger.info("Top-variance fc2 dimensions: %s", top_features)
+    logger.info("Top-variance %s dimensions: %s", info.feature_layer, top_features)
 
     # Test split is intentionally NOT used (same rule as visualize_som.py).
     payload = build_payload(

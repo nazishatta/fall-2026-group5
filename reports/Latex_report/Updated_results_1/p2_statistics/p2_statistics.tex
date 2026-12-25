@@ -1,0 +1,305 @@
+% Update report: Phase 2: Hotspot Statistics (Results on MNIST and Fashion-MNIST).
+% Holds only the sections of Final_Report/Final_report.tex that change, with the same headings and numbers.
+% Build: latexmk -pdf p2_statistics.tex (BibTeX), or pdflatex, bibtex, pdflatex, pdflatex.
+% Numbers: outputs/<study>/lenet5/p2_som_training_visualization/error_pattern_analysis/hotspot_cross_fitting/
+
+\documentclass{scrartcl}
+\input{File_Setup.tex}
+\usepackage{graphicx}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+\captionsetup[figure]{name=Fig., labelsep=period, font=small, justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, font=small, labelfont=normalfont, textfont=sc, justification=centering, skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+% room for Roman table numbers such as XVIII in the list of tables
+\DeclareTOCStyleEntry[numwidth=3.2em]{tocline}{table}
+\usetikzlibrary{arrows.meta, positioning}
+\definecolor{GWBlue}{RGB}{0,51,102}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{ {fig/} }
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+% algorithms in a smaller font, so that the boxes stay compact.
+% File_Setup.tex loads keystroke, which redefines \Return, so the algorithms write \textbf{return} instead.
+\AtBeginEnvironment{algorithmic}{\small}
+
+\renewenvironment{abstract}{
+    \centering
+    \textbf{Abstract}
+    \vspace{0.5cm}
+    \par\itshape\small
+    \begin{minipage}{0.9\linewidth}}{\end{minipage}
+    \noindent\ignorespaces
+}
+
+% ---- Only for this update report; do not copy to the final report ----
+% \where{...}: grey note saying where the text below goes in Final_Report/Final_report.tex
+\newcommand{\where}[1]{\par\medskip\noindent{\footnotesize\color{gray}\textsf{Final report: #1}}\par\nopagebreak\smallskip\nopagebreak}
+% \tbd: value that has not been measured yet
+\newcommand{\tbd}{\textbf{[TBD]}}
+% \finallabel{label}{number}: number that a label has in the final report, for items not repeated here
+\makeatletter
+\newcommand{\finallabel}[2]{\AtBeginDocument{\@namedef{r@#1}{{#2}{}{}{Doc-Start}{}}}}
+\makeatother
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	\includegraphics[width=0.45\textwidth]{GW_logo.pdf}\par
+	\vspace{0.8cm}
+	{\scshape\LARGE Data Science Program \par}
+	\vspace{0.5cm}
+	{\scshape\Large Capstone Report - Updated Results\par}
+	\vspace{0.8cm}
+	{\LARGE\bfseries Phase 2: Hotspot Statistics\par}
+	\vspace{0.6cm}
+	{\large Results on MNIST and Fashion-MNIST\par}
+	\vspace{0.8cm}
+	{\Large\itshape Fyrooz Anika Khan\\ Nazish Atta\par}
+	\vspace{0.6cm}
+	{\large supervised by\par}
+	\vspace{0.15cm}
+	{\Large\itshape Dr. Amir Jafari\par}
+	{\large Associate Professor\par}
+
+	\vfill
+	\begin{abstract}
+	\where{Abstract, the end of the sentence that starts ``What works''}
+	\ldots\ and the network's errors concentrate in a few cells where classes overlap, at 12.4 times their share on MNIST (95\% interval 5.5--20.1) and 3.8 times on Fashion-MNIST (3.1--4.6).
+	\end{abstract}
+	\vfill
+\end{titlepage}
+\tableofcontents
+\listoftables
+\newpage
+\noindent This report holds only the sections of the final report that these results change. Sections, tables and algorithms keep the numbers they have in the final report, and each grey note says what the text below it replaces or adds.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\setcounter{section}{2}
+\section{Related Work}\label{sec:related}
+
+\setcounter{subsection}{6}
+\subsection{Uncertainty from repeated data splits}
+\where{new subsection before ``Positioning of this work'', which then becomes 3.8}
+Dietterich~\cite{dietterich1998tests} compared statistical tests for learning algorithms and found that a $t$-test over repeated random train/test splits reports differences that do not exist far too often, because the splits share data. We draw the same lesson for error hotspots: many random halves of one validation set are not separate pieces of evidence. Unlike that work, we do not compare learning algorithms but measure where the errors of one network fall.
+
+Nadeau and Bengio~\cite{nadeau2003inference} studied how much a cross-validation estimate varies when the training sets overlap, and corrected the variance for this overlap. We avoid the overlap instead of correcting for it: each validation image is measured exactly once.
+
+Chernozhukov et al.~\cite{chernozhukov2018double} popularised \emph{cross-fitting}, in which one part of the data fixes a choice, another part measures it, and the parts then swap roles so that no data are wasted. They use it to estimate treatment effects. We use the same idea to choose hotspot cells on one half of the images and measure them on the other.
+
+\setcounter{section}{3}
+\section{Solution and Methodology}\label{sec:method}
+\setcounter{subsection}{2}
+\subsection{Phase 2: SOM Training and Visualization}
+
+\setcounter{subsubsection}{5}
+\subsubsection{Cluster analysis and error hotspots}
+\where{replaces the whole subsection, including Algorithm~\ref{alg:hotspots}}
+Each image is assigned to its BMU. For each cell we compute the purity (the proportion of its images that belong to its majority class) and the class entropy, and we compare the overall purity with 1,000 random label permutations. Cells are ranked by the lower bound of the 95\% Wilson interval of their error rate, which keeps small cells from ranking high by luck, and the top $\max(5, 5\%)$ of the cells (11 cells on the $15\times15$ map) are designated as \emph{hotspots}. Concentration is measured on images that were not used to choose the hotspots, using the \emph{concentration ratio}
+\[
+\text{ratio}=\frac{\text{share of the errors that fall in the hotspots}}{\text{share of the images that fall in the hotspots}},
+\]
+so that a ratio of 1 means the errors are spread evenly.
+
+The validation images are split once into two halves with equal shares of the errors. The hotspots chosen on each half are measured on the other half, and the two halves are then counted together, so that every image is measured exactly once by cells chosen without it (cross-fitting~\cite{chernozhukov2018double}; Algorithm~\ref{alg:hotspots}). The 95\% interval comes from 5,000 bootstrap resamples of the images in each measured half, with the chosen cells fixed; its ends are the averages of the two halves' lower and upper ends. On simulated maps with about 90 errors or more, this interval held the true ratio 94\% to 99\% of the time. The chance level comes from repeating the whole procedure on 1,000 permutations of the error labels. We say that errors concentrate in hotspots if the ratio beats this chance level (one-sided $p<0.05$) and the lower end of the interval is above 1.
+
+An earlier version of this analysis repeated the split 100 times and reported the spread of the resulting 200 ratios. Those ratios all reuse the same images and errors, so their spread is not a confidence interval~\cite{dietterich1998tests,nadeau2003inference}, and it is no longer used. Because the earlier results were known when the new procedure was written, its results on these two datasets are exploratory.
+
+We also compute the Spearman correlation between a cell's error rate and its purity and entropy, and overlay the most frequent confusions on the map.
+
+\setcounter{algorithm}{1}
+\begin{algorithm}[H]
+\caption{Error hotspots and the cross-fitted concentration ratio}\label{alg:hotspots}
+\begin{algorithmic}[1]
+\Require fixed SOM; for each validation image its BMU and whether the network is wrong; $k = 11$ hotspots; $B = 5{,}000$ resamples; $S = 1{,}000$ permutations
+\Function{Hotspots}{$V$}
+  \For{each cell $j$ that holds images of $V$}
+    \State $n_j, e_j \gets$ number of images and of errors of $V$ in cell $j$
+    \State $L_j \gets$ lower bound of the 95\% Wilson interval of $e_j / n_j$
+  \EndFor
+  \State \textbf{return} the $k$ cells with the largest $L_j$ (ties: more errors, more images, lower index)
+\EndFunction
+\State split the validation images once into halves $V_1$ and $V_2$ with equal shares of the errors
+\State $H_1 \gets \Call{Hotspots}{V_2}$ and $H_2 \gets \Call{Hotspots}{V_1}$ \Comment{each half is measured with the other half's cells}
+\State $A \gets$ images of $V_1$ in $H_1$ together with images of $V_2$ in $H_2$
+\State ratio $\gets$ (share of all errors that are in $A$) / (share of all images that are in $A$)
+\For{each half $V_i$}
+  \State resample the images of $V_i$ with replacement $B$ times, keeping $H_i$ fixed
+  \State $[\ell_i, u_i] \gets$ 2.5th and 97.5th percentiles of the $B$ ratios
+\EndFor
+\State 95\% interval $\gets \left[(\ell_1+\ell_2)/2,\ (u_1+u_2)/2\right]$
+\State repeat the whole procedure on $S$ permutations of the error labels: chance level and one-sided $p$-value
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Baselines for error detection}
+\where{replaces the whole subsection}
+The same test is applied to k-means clustering with 225 clusters (the same number as SOM cells, 10 saved seeds), to the class impurity of the 15 nearest training embeddings, and to the network's maximum softmax probability~\cite{hendrycks2017baseline}. Each score is judged by AUROC on the same two halves of the validation images: a SOM or k-means cell is scored by its error rate in the other half, and the AUROC is computed inside each half and then averaged. The intervals are made as for the concentration ratio, on the same resampled images for every method, so the differences between methods are paired. In an additional same-budget check, every method flags the same share of images as the SOM's hotspots, and we count how many of the network's mistakes each one catches.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimentation protocol}
+\where{replaces the bullets ``Uncertainty'' and ``Exploratory analyses''}
+\begin{itemize}
+  \item \textbf{Uncertainty.} Accuracies are reported with Wilson intervals; differences with paired bootstrap intervals over images (2,000 resamples) or $t$-intervals over 5 seeds; hotspot concentration and error detection with cross-fitted bootstrap intervals over images (5,000 resamples); and map statistics are compared with permutation controls (1,000 permutations for purity and hotspots, 200 for the Spearman correlations).
+  \item \textbf{Exploratory analyses.} Analyses designed after earlier results were known (the cross-fitted hotspot statistics, the equal-budget baseline comparison, the classical novelty detectors, the embedding-length diagnostics and the seed-level intervals of the Phase 4 criteria) are labelled as exploratory.
+\end{itemize}
+
+\setcounter{subsection}{2}
+\subsection{Data tables}
+\subsubsection*{Phase 2: map structure and error concentration}
+\where{replaces Table~\ref{tab:som}; only the two concentration rows, the chance row and the note change}
+
+\setcounter{table}{2}
+\begin{table}[H]
+\centering
+\caption{SOM Structure and Error Concentration}
+\label{tab:som}
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{|L{0.50\textwidth}|C{0.18\textwidth}|C{0.18\textwidth}|}
+\hline
+\textbf{Measure (validation images, 15$\times$15 map)} & \textbf{MNIST} & \textbf{Fashion-MNIST} \\ \hline
+Quantization error (training) & 1.041 (1.039) & 0.899 (0.915) \\ \hline
+Topographic error TE1 & 6.18\% & 5.37\% \\ \hline
+Purity (with shuffled labels) & 98.2\% (17.4\%) & 89.3\% (17.3\%) \\ \hline
+Cells with purity below 95\% & 44 & 121 of 222 occupied \\ \hline
+SOM hotspot concentration ratio (95\% interval) & 12.4 (5.5--20.1) & 3.8 (3.1--4.6) \\ \hline
+k-means hotspot concentration ratio (median; range over 10 k-means seeds) & 5.0 (4.1--6.0) & 4.0 (3.1--4.6) \\ \hline
+Chance level of the ratio (median) & 0.97 & 0.99 \\ \hline
+Spearman, cell error rate vs.\ purity & $-0.810$ & $-0.946$ \\ \hline
+Spearman, cell error rate vs.\ class mix (entropy) & $+0.816$ & $+0.956$ \\ \hline
+Cells holding each of the top three confusions & 4 to 5 & 24 to 27 \\ \hline
+Mean distance to cell, wrong / correct images & 1.349 / 0.960 & 0.994 / 0.840 \\ \hline
+Spread over 10 retrained maps (SD): purity / TE1 & 0.12 / 0.28 points & 0.18 / 0.45 points \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent All label-shuffle tests give $p=0.001$ (purity, hotspots; the smallest value 1,000 shuffles allow) or $p\le 0.005$ (Spearman, 200 shuffles). The concentration ratio cannot exceed one divided by the error rate (about 114 on MNIST, about 12 on Fashion-MNIST), so the two ratios are not comparable. The interval of the SOM ratio is a cross-fitted bootstrap interval over the validation images; it does not cover another trained network, another SOM or another split. The k-means ratio uses the same test with 225 clusters; its bracket is the range over seeds, not an interval. The spread row uses the 10 maps per grid trained with different seeds for the grid comparison.\par}
+\end{table}
+
+\where{replaces Table~\ref{tab:grids}; only the ratio row, its interval, the chance row and the note change}
+\begin{table}[H]
+\centering
+\caption{Error Concentration on Three Grid Sizes}
+\label{tab:grids}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.25\textwidth}|C{0.088\textwidth}|C{0.088\textwidth}|C{0.088\textwidth}||C{0.088\textwidth}|C{0.088\textwidth}|C{0.088\textwidth}|}
+\hline
+ & \multicolumn{3}{c||}{\textbf{MNIST (92 mistakes)}} & \multicolumn{3}{c|}{\textbf{Fashion-MNIST (876 mistakes)}} \\ \hline
+\textbf{Measure (validation images)} & \textbf{10$\times$10} & \textbf{15$\times$15} & \textbf{20$\times$20} & \textbf{10$\times$10} & \textbf{15$\times$15} & \textbf{20$\times$20} \\ \hline
+Hotspot cells & 5 & 11 & 20 & 5 & 11 & 20 \\ \hline
+Concentration ratio & 8.0 & 12.4 & 13.6 & 3.91 & 3.82 & 4.03 \\
+(95\% interval) & (2.4--14.3) & (5.5--20.1) & (7.1--20.7) & (3.23--4.68) & (3.08--4.60) & (3.30--4.79) \\ \hline
+Chance level (median) & 0.94 & 0.97 & 0.92 & 0.99 & 0.99 & 0.99 \\ \hline
+Spearman, error rate vs.\ purity & $-0.755$ & $-0.810$ & $-0.766$ & $-0.926$ & $-0.946$ & $-0.954$ \\ \hline
+Spearman, error rate vs.\ entropy & $+0.778$ & $+0.816$ & $+0.768$ & $+0.939$ & $+0.956$ & $+0.954$ \\ \hline
+QE (mean of 10 maps) & 1.21 & 1.06 & 0.98 & 1.05 & 0.91 & 0.84 \\ \hline
+TE1 (mean of 10 maps) & 4.8\% & 6.6\% & 7.7\% & 4.8\% & 6.3\% & 7.7\% \\ \hline
+Purity (mean of 10 maps) & 97.6\% & 98.2\% & 98.4\% & 87.9\% & 89.0\% & 89.5\% \\ \hline
+Held-out mistake AUROC (mean of 10 maps) & 0.694 & 0.629 & 0.630 & 0.806 & 0.786 & 0.744 \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent All $p=0.001$ for the ratios (1,000 shuffles) and $p=0.005$ for the correlations (200 shuffles). The ratios should not be used to compare grids or datasets with each other, because the number of hotspot cells and the error rate differ. The last row is the grid-comparison estimate (each cell's error rate on one half of the validation images predicts the mistakes on the other half, averaged over 10 maps and 200 half-splits); it is not the same estimate as the single-map AUROC in Table~\ref{tab:baselines}.\par}
+\end{table}
+
+\where{replaces the bullet ``Error concentration''}
+\begin{itemize}
+  \item \textbf{Error concentration.} Errors concentrate where classes overlap, on both datasets. On MNIST the 11 hotspot cells hold 1.6\% of the validation images but 19.6\% of the mistakes (18 of 92); on Fashion-MNIST they hold 3.6\% of the images and 13.8\% of the mistakes (121 of 876). The finding holds on the $10\times10$ and $20\times20$ maps too (Table~\ref{tab:grids}): every interval lies above 1. With only 92 mistakes, the MNIST intervals are wide. The error rate of a cell is strongly correlated with its class mixture, even more closely on Fashion-MNIST ($-0.95$ with purity) than on MNIST ($-0.81$). Mistakes also lie farther from their cell than correct images (Table~\ref{tab:som}).
+\end{itemize}
+
+\where{replaces Table~\ref{tab:baselines}; the AUROC values and intervals are new, and the two ``minus SOM'' columns are added}
+\setcounter{table}{5}
+\begin{table}[H]
+\centering
+\caption{Error Detection by the SOM and Simple Baselines}
+\label{tab:baselines}
+\renewcommand{\arraystretch}{1.12}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|L{0.155\textwidth}|C{0.13\textwidth}|C{0.155\textwidth}|C{0.075\textwidth}||C{0.13\textwidth}|C{0.155\textwidth}|C{0.075\textwidth}|}
+\hline
+ & \multicolumn{3}{c||}{\textbf{MNIST (92 mistakes)}} & \multicolumn{3}{c|}{\textbf{Fashion-MNIST (876 mistakes)}} \\ \hline
+\textbf{Method} & \textbf{AUROC (95\% interval)} & \textbf{Minus SOM (95\% interval)} & \textbf{Mistakes caught} & \textbf{AUROC (95\% interval)} & \textbf{Minus SOM (95\% interval)} & \textbf{Mistakes caught} \\ \hline
+SOM cell error rate (15$\times$15) & 0.677 (0.602--0.753) & -- & 18.1\% & 0.802 (0.782--0.823) & -- & 13.7\% \\ \hline
+k-means cell error rate (225) & 0.663 (0.612--0.716) & $-0.014$ ($-0.085$, $+0.059$) & 20.4\%$^*$ & 0.805 (0.789--0.821) & $+0.003$ ($-0.014$, $+0.020$) & 15.8\%$^*$ \\ \hline
+15-nearest-neighbour impurity & 0.874 (0.814--0.931) & $+0.197$ ($+0.100$, $+0.293$) & 48.7\% & 0.876 (0.859--0.893) & $+0.074$ ($+0.053$, $+0.095$) & 21.1\% \\ \hline
+Network max-softmax confidence & \textbf{0.981} (0.971--0.989) & $+0.304$ ($+0.228$, $+0.380$) & \textbf{53.3\%} & \textbf{0.906} (0.895--0.917) & $+0.104$ ($+0.086$, $+0.122$) & \textbf{21.9\%} \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent AUROC intervals and paired differences are cross-fitted bootstrap intervals over the validation images; k-means is the mean over 10 seeds. ``Mistakes caught'' comes from the separate same-budget check, which was not repeated with the new procedure: it averages over repeated half-splits, so the SOM values differ slightly from the shares in the text (19.6\% and 13.8\%). It gives the share of mistakes among the images flagged when every method flags the same share as the SOM's hotspots (MNIST 1.6\%, Fashion-MNIST 3.5\%); $^*$k-means flags its own hotspot share (3.8\% and 4.0\%). On MNIST, at the k-means share of 3.8\%, nearest-neighbour impurity and confidence catch 75.9\% and 82.6\% of the mistakes. Both analyses are exploratory.\par}
+\end{table}
+
+\where{replaces the paragraph after Table~\ref{tab:baselines}}
+\textbf{The SOM is not the best error detector.} On both datasets, no clear difference between k-means clustering and the SOM is found in AUROC (both intervals of the difference include zero), and nearest-neighbour impurity and the network's own confidence rank the errors clearly better. The concentration ratios are similar on Fashion-MNIST (k-means 4.0, SOM 3.8). On MNIST the SOM's ratio is higher (12.4 against 5.0, Table~\ref{tab:som}), but its hotspots are smaller (1.6\% of the images against about 4\%) and hold a similar share of the mistakes (about 20\% for both). Because the ratio rises as hotspots shrink, this difference reflects hotspot size rather than stronger concentration. The gap between the SOM and the network's confidence is smaller on Fashion-MNIST (13.7\% against 21.9\% of mistakes caught) than on MNIST (18.1\% against 53.3\%), because on Fashion-MNIST the network is more often wrong without being unsure.
+
+\subsubsection*{What works, what does not, and what works best}
+\where{replaces the first two rows of Table~\ref{tab:whatworks}}
+\setcounter{table}{16}
+\begin{table}[H]
+\centering
+\caption{What Works, What Does Not, and What Works Best}
+\label{tab:whatworks}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Task} & \textbf{SOM result (MNIST / Fashion-MNIST)} & \textbf{What works best} \\ \hline
+Class structure and error location & Works: purity 98.2\% / 89.3\%; errors 12.4 / 3.8 times their share in 11 cells & The map itself (no scalar score gives this view) \\ \hline
+Error detection & Does not beat simpler methods: AUROC 0.677 / 0.802, k-means 0.663 / 0.805 & Network confidence (0.981 / 0.906) \\ \hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\subsection{The contribution of the SOM is the map, not the score}
+\where{replaces the sentence that starts ``For error detection, the SOM cell error rate''}
+For error detection, the SOM cell error rate (AUROC 0.677 on MNIST and 0.802 on Fashion-MNIST) is no better than k-means clustering (0.663 and 0.805) and is clearly worse than the network's maximum softmax probability (0.981 and 0.906).
+
+\setcounter{subsection}{5}
+\subsection{Limitations}
+\where{adds one bullet}
+\begin{itemize}
+  \item The hotspot intervals cover the choice of validation images only, for one split, one trained network and one SOM; they do not show how much the ratio would change with another training seed. The grid-size comparison was fixed in advance and still uses repeated half-splits of the same images, so its ranges are not confidence intervals.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\where{replaces the row ``Cluster structure and error patterns'' of Table~\ref{tab:summary}}
+
+\begin{table}[H]
+\centering
+\caption{Project Objectives and Findings}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
+\hline
+\textbf{Objective} & \textbf{Result} \\ \hline
+Cluster structure and error patterns & Classes form regions far beyond chance; mistakes gather where classes overlap (3.8 to 12 times their share). The SOM finds mistakes no better than k-means, and worse than the network's confidence. \\ \hline
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

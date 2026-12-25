@@ -31,7 +31,7 @@ def round_sig(arr: np.ndarray, sig: int) -> np.ndarray:
 def clean_values(values: ArrayLike, decimals: int = 4, sig: int | None = None) -> object:
     """Round floats and turn NaN/inf into None so json.dumps writes null.
 
-    Use ``sig`` (significant digits) for raw fc2 activations: some
+    Use ``sig`` (significant digits) for raw embedding values: some
     dimensions only span ~1e-4, which fixed-decimal rounding would erase.
     """
 

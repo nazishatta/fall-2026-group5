@@ -32,7 +32,6 @@ from src.v1_mnist.component.p4_guided_retraining.targeted_augmentation.transform
     max_halvings,
 )
 from src.v1_mnist.component.utils.cnn_retraining import (
-    load_model,
     predict,
     resolve_device,
 )
@@ -47,6 +46,11 @@ LOGGER = logging.getLogger("v1_mnist.augmentation_check")
 SHEET_IMAGES = 10
 
 
+def _drawable(image: np.ndarray) -> np.ndarray:
+    """An image as imshow draws it: H x W for grey, H x W x 3 for colour."""
+    return image if image.ndim == 2 else np.moveaxis(image, 0, -1)
+
+
 def contact_sheet(
     data: RetrainingData, settings: ExperimentSettings, path: Path, transforms: dict[str, Any] | None = None,
 ) -> Path:
@@ -58,9 +62,9 @@ def contact_sheet(
     altered = make_copies(data.train.images[rows], copies, settings.seeds[0], ranges)
     fig, axes = plt.subplots(SHEET_IMAGES, copies + 1, figsize=(1.1 * (copies + 1), 1.1 * SHEET_IMAGES))
     for i, row in enumerate(rows):
-        axes[i, 0].imshow(data.train.images[row], cmap="gray_r")
+        axes[i, 0].imshow(_drawable(data.train.images[row]), cmap="gray_r")
         for j in range(copies):
-            axes[i, j + 1].imshow(altered[j * len(rows) + i], cmap="gray_r")
+            axes[i, j + 1].imshow(_drawable(altered[j * len(rows) + i]), cmap="gray_r")
     for ax in axes.ravel():
         ax.axis("off")
     axes[0, 0].set_title("original", fontsize=7)
@@ -95,8 +99,7 @@ def run_check(settings: ExperimentSettings, data: RetrainingData) -> dict[str, A
 
     device = resolve_device(settings.device)
     state = torch.load(settings.cnn_checkpoint, map_location="cpu")
-    model = load_model(state, settings.train.num_classes, device,
-                       settings.train.in_channels, settings.train.image_size)
+    model = settings.train.setup.load(state, settings.train.num_classes, device)
     original_pred, _ = predict(model, data.val.images, device)
     original_ok = original_pred == data.val.labels
     altered_ok: dict[int, np.ndarray] = {}

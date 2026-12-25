@@ -1,0 +1,385 @@
+\documentclass[11pt]{article}
+\input{File_Setup.tex}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+% \tbd: value or choice that is not measured or fixed yet
+\newcommand{\tbd}{\textbf{[TBD]}}
+% \resultfig{width}{file}: shows fig/<file> once it has been copied from outputs/, and a labelled box until then
+\newcommand{\resultfig}[2]{\IfFileExists{fig/#2}{\includegraphics[width=#1,keepaspectratio]{#2}}{\fbox{\parbox[c][2.6cm][c]{\dimexpr#1-2\fboxsep-2\fboxrule\relax}{\centering\tbd\\ \texttt{\detokenize{#2}}}}}}
+
+\begin{document}
+
+\begin{center}
+\includegraphics[width=0.28\textwidth]{gwu_logo.pdf}\par\vspace{4pt}
+{\Large\bfseries Where Do Neural Networks Fail? ResNet-18 on CIFAR-10\par}
+{\large\bfseries Post-Training Analysis and Novelty Detection Using\\ Neural Network Self-Organizing Maps (NNSOM)\par}
+\vspace{6pt}
+{\normalsize Capstone Group 5: Fyrooz Anika Khan, Nazish Atta\par}
+{\small DATS 6501 Capstone, Fall 2026, The George Washington University. Supervised by Dr.\ Amir Jafari.\par}
+\end{center}
+
+\begin{abstract}
+\noindent We ask where a pretrained ResNet-18 fails on CIFAR-10, and whether a self-organizing map (SOM) trained on its internal features can help. Test accuracy: \tbd. Where the mistakes gather on the map, and how well the map finds them next to simple baselines: \tbd.
+As a novelty detector, on SVHN images and on held-out classes: \tbd.
+Used to guide retraining: \tbd.
+Every result is compared with a control or a chance level, and unmeasured items are marked.
+\par\smallskip
+\noindent\textbf{Keywords:} self-organizing map, post-training analysis, error analysis, novelty detection, ResNet-18, CIFAR-10.
+\end{abstract}
+
+\section{Introduction}
+
+A neural network can be right most of the time and still make mistakes that follow a pattern. Here the network is ResNet-18 \parencite{he2016resnet}, a convolutional network that was first trained on ImageNet \parencite{deng2009imagenet}, and the dataset is CIFAR-10 \parencite{krizhevsky2009cifar}.
+The question we ask is: where do its mistakes come from?
+
+Well-known tools such as saliency maps \parencite{simonyan2014saliency}, LIME \parencite{ribeiro2016lime} and SHAP \parencite{lundberg2017shap} explain one prediction at a time.
+They do not show where, inside the network, the mistakes gather. We use a Self-Organizing Map (SOM) \parencite{kohonen1990som}, through the NNSOM library \parencite{jafari_nnsom}, to get this wider view.
+
+We train the network first, then record the 512 numbers it computes for each image just before it answers (the \emph{embedding}), and then train a SOM on these embeddings. We ask three questions:
+(i)~where on the map do the network's mistakes gather; (ii)~can the map spot inputs that are unlike the training data; and (iii)~can the map choose better samples for retraining than random choice?
+
+\textbf{Contributions.} \tbd
+
+\section{Related Work}
+
+Our work touches several areas of research. For each one we say what it does and how our work is different.
+
+\textbf{The network.} He et al.\ \parencite{he2016resnet} made very deep networks trainable by letting each block learn a small correction that is added to its input. ResNet-18 is the smallest network of that paper. We do not propose a new classifier: we take a ResNet-18 already trained on ImageNet \parencite{deng2009imagenet}, adapt it to our dataset, and then keep it fixed so that we can study where it fails.
+
+\textbf{Explaining single predictions.} Saliency maps \parencite{simonyan2014saliency}, LIME \parencite{ribeiro2016lime} and SHAP \parencite{lundberg2017shap} answer the question ``why this prediction?''. We ask a different question, ``where in the network's features do mistakes gather?'', so our work adds to theirs.
+
+\textbf{Self-Organizing Maps.} Kohonen's SOM \parencite{kohonen1990som} puts data on a flat grid so that nearby cells hold similar data, and Vesanto and Alhoniemi \parencite{vesanto2000clustering} measure how the cells group. SOM-VAE \parencite{fortuin2019somvae} and DESOM \parencite{forest2021desom} train the features and the map together. We keep the network fixed, so any signal from the SOM can be judged on its own.
+
+\textbf{Finding systematic errors.} Domino \parencite{eyuboglu2022domino} and the Spotlight \parencite{deon2022spotlight} search for groups or regions of data where a model does badly. We use one fixed map that a person can read, and test every claim against chance and against simple baselines.
+
+\textbf{Novelty detection.} Max-softmax \parencite{hendrycks2017baseline}, ODIN \parencite{liang2018odin}, the Mahalanobis distance \parencite{lee2018mahalanobis}, energy \parencite{liu2020energy}, Deep SVDD \parencite{ruff2018deep} and the nearest-neighbour distance \parencite{sun2022knn} are surveyed by Yang et al.\ \parencite{yang2024generalized}. We do not claim that a SOM beats them. We test whether the SOM's own measures give a useful novelty signal while also showing where the novel images land.
+
+\textbf{How this report differs.} It takes the design first used with LeNet-5 on MNIST and Fashion-MNIST to colour photographs and to a larger, pretrained network.
+
+\section{Method}
+\label{sec:method}
+
+\subsection{Data and model}
+
+CIFAR-10 has 60,000 colour images of $32\times32$ pixels in ten classes: airplane, automobile, bird, cat, deer, dog, frog, horse, ship and truck \parencite{krizhevsky2009cifar}. The images are split once into training, validation and test images, with the same share of each class in every part and a fixed random seed. Sizes of the three parts: \tbd.
+
+We start from ResNet-18 weights trained on ImageNet \parencite{deng2009imagenet}. Source of the weights: \tbd. How the images are resized and normalised: \tbd. Which layers are trained further, and with which recipe: \tbd. We keep the version with the best validation accuracy.
+For every image we then record the 512 numbers that enter the network's last layer. These numbers are the embedding. We rescale them to the range $-1$ to $1$, using the training data only (Figure~\ref{fig:pipeline}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=5mm and 4mm,
+  box/.style={draw=GWBlue, rounded corners=2pt, align=center, minimum height=10mm, text width=30mm, fill=GWBlue!6, line width=0.6pt},
+  tag/.style={font=\bfseries\scriptsize, text=GWBlue, anchor=south west, inner sep=1pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.6pt, draw=GWBlue}]
+\node[box] (data) {CIFAR-10\\60,000 images};
+\node[box, right=of data] (split) {Stratified split\\{}[TBD]};
+\node[box, right=of split] (cnn) {Pretrained ResNet-18\\adapted to CIFAR-10};
+\node[box, right=of cnn] (emb) {Embeddings\\512 dimensions};
+\node[tag] at (data.north west) {Phase 1: Model Training Baseline};
+\node[box, below=9mm of emb] (som) {SOM training\\NNSOM};
+\node[box, left=of som] (viz) {SOM visualization\\U-matrix, hit histogram};
+\node[box, left=of viz] (cluster) {Cluster analysis\\purity, class overlap};
+\node[box, left=of cluster] (err) {Error pattern analysis\\hotspots, baseline checks};
+\node[tag] at (err.north west) {Phase 2: SOM Training and Visualization};
+\node[box, below=9mm of err] (nov) {Novelty detection\\SVHN, unseen classes};
+\node[box, right=of nov] (cmp) {Comparative evaluation\\max-softmax, energy, Mahalanobis, \dots};
+\node[box, right=of cmp] (retrain) {Guided retraining\\hard examples, augmentation};
+\node[box, right=of retrain] (rean) {Iterative SOM re-analysis\\before / after};
+\node[tag, anchor=north west] at (nov.south west) {Phases 3 and 4};
+\draw[arr] (data) -- (split); \draw[arr] (split) -- (cnn); \draw[arr] (cnn) -- (emb);
+\draw[arr] (emb) -- (som); \draw[arr] (som) -- (viz); \draw[arr] (viz) -- (cluster); \draw[arr] (cluster) -- (err);
+\draw[arr] (err) -- (nov); \draw[arr] (nov) -- (cmp);
+\draw[arr] (cmp) -- (retrain); \draw[arr] (retrain) -- (rean);
+\end{tikzpicture}
+\caption{The project pipeline for ResNet-18 on CIFAR-10: the baseline network (Phase 1), the SOM (Phase 2), novelty detection (Phase 3) and guided retraining with a new SOM (Phase 4).}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{Self-Organizing Map}
+
+We train the SOM on the training embeddings with the batch rule of NNSOM \parencite{jafari_nnsom,hagan2014nnd_ch26}, using a modified training loop. Each image is assigned to the cell whose weights are closest to it, its best-matching neuron (BMU).
+The quantization error (QE) is the average distance between an image and its cell. The topological error (TE1) is the share of images whose two closest cells are not neighbours on the grid.
+
+Three grid sizes are compared (10$\times$10, 15$\times$15 and 20$\times$20) on validation data only, with the same tuning budget for each. Headline grid, starting neighbourhood, number of epochs, and how they were chosen: \tbd.
+
+\subsection{Finding where mistakes gather}
+
+For each cell we compute its \emph{purity} (the share of its images that belong to its most common class) and the \emph{entropy} of its class mix, and compare the overall purity with 1,000 label shuffles.
+
+Hotspots are the $\max(5,\,5\%\text{ of the cells})$ cells with the highest lower end of the 95\% Wilson interval \parencite{wilson1927probable} of their error rate. The validation images are split once into two halves. The hotspots chosen on each half are measured on the other half, so every image is measured exactly once, by cells chosen without it (cross-fitting \parencite{chernozhukov2018double}). We do not repeat random splits of the same images, because repeated splits are not separate pieces of evidence \parencite{dietterich1998tests,nadeau2003inference}. We report the \emph{concentration ratio}:
+\[
+\text{ratio}=\frac{\text{share of the mistakes that fall in hotspots}}{\text{share of the images that fall in hotspots}}.
+\]
+A ratio of 1 means the mistakes are spread evenly. The 95\% interval comes from 5,000 bootstrap resamples of the images in each half, and the chance level from 1,000 shuffles of the mistake labels.
+The analysis is repeated for 5 training seeds, with an interval over the seeds. We also compute the Spearman correlation between a cell's error rate and its purity and entropy.
+
+\subsection{Comparison with simple baselines}
+
+We repeat the analysis with three simple methods: (a)~k-means with as many clusters as the SOM has cells; (b)~the impurity of the 15 nearest training embeddings; and (c)~the network's maximum softmax probability \parencite{hendrycks2017baseline}. Each score is judged by AUROC \parencite{fawcett2006roc} on the same halves of the validation images.
+
+\subsection{Phase 3: Novelty detection}
+
+The network and the SOM stay fixed. \textbf{Far novelty:} the CIFAR-10 validation images are normal, and the 26,032 SVHN test images \parencite{netzer2011reading} (house-number photographs) are novel.
+The SOM gives two scores, QE and the U-matrix score. We compare them with max-softmax, energy \parencite{liu2020energy}, Mahalanobis \parencite{lee2018mahalanobis} and the nearest-neighbour distance \parencite{sun2022knn} on the same embeddings or logits, by AUROC, AUPR \parencite{saito2015pr} and the false-positive rate at 95\% TPR. We also report the mean embedding length of both sets of images, because length alone can explain part of a detector's success. The QE alarm threshold is the 95th percentile of the training QE, fixed in advance.
+
+\textbf{Near novelty:} a new network and a new map are trained on some of the classes only, and tested on the others \parencite{neal2018open}, where max-softmax is a strong baseline \parencite{vaze2022openset}. The class splits are independent of each other. Number of splits, statements and decision rules: \tbd.
+
+\subsection{Phase 4: Guided retraining}
+
+The loop is shown in Figure~\ref{fig:loop}. A training image is \emph{hard} if its cell is one of the error hotspots, or its cell has a low purity, or it lies unusually far from its cell. Cut-offs and size of this pool: \tbd.
+In \emph{targeted augmentation} we add altered copies of every hard image. Controls use the same number of images: random images, and the images the network is least sure about.
+In \emph{curriculum learning} two arms change one thing each: \emph{order only} (every image is used, only the order changes) and \emph{exclusion only} (the same images are left out as in the curriculum, in normal order).
+Every arm is run for 5 seeds, with the same seeds and the same recipe. Success criteria, fixed before the test images are used: \tbd.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=9mm,
+  box/.style={draw=GWBlue, rounded corners=2pt, align=center, minimum height=11mm, minimum width=38mm, fill=GWBlue!6, line width=0.6pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.7pt, draw=GWBlue}]
+\node[box] (a) {\textbf{1. SOM analysis}\\ hotspot cells and\\ hard images};
+\node[box, right=of a] (b) {\textbf{2. Targeted retraining}\\ curriculum or\\ augmented copies};
+\node[box, right=of b] (c) {\textbf{3. New SOMs}\\ trained on the\\ retrained networks};
+\draw[arr] (a)--(b); \draw[arr] (b)--(c);
+\draw[arr, dashed] (c.south) -- ++(0,-6mm) -| (a.south);
+\end{tikzpicture}
+\caption{The feedback loop of Phase 4. The dashed arrow marks a next round.}
+\label{fig:loop}
+\end{figure}
+
+After retraining, a new SOM is trained on each retrained network and measured on validation images: purity, topological error and the error rate in the map's worst cells. Each retrained network is also tested again against SVHN.
+
+\subsection{End-to-end comparison}
+
+Two paths are compared on the same test images (Figure~\ref{fig:endtoend}). In path~1 (CF1) an image goes through the normally trained network. In path~2 (CF2) the network has first been retrained with SOM-guided augmentation. Both are averages over the same 5 seeds, so they differ only in the images added for retraining.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize, node distance=6mm,
+  box/.style={draw=GWBlue, rounded corners=2pt, align=center, minimum height=9mm, minimum width=19mm, fill=GWBlue!6, line width=0.6pt},
+  som/.style={box, dashed, fill=white},
+  cf/.style={draw=GWBlue, fill=white, minimum width=22mm, minimum height=14mm, align=center, line width=0.6pt},
+  arr/.style={-{Stealth[length=2mm]}, line width=0.6pt, draw=GWBlue}]
+\node[box] (s1) {Sample};
+\node[box, right=of s1] (c1) {Network};
+\node[box, right=of c1] (p1) {Prediction};
+\node[cf, right=of p1] (m1) {CF1\\confusion matrix\\(as in Phase 1)};
+\node[box, below=14mm of s1] (s2) {Sample};
+\node[som, right=of s2] (g2) {SOM-guided\\retraining};
+\node[box, right=of g2] (c2) {Network};
+\node[box, right=of c2] (p2) {Prediction};
+\node[cf, right=of p2] (m2) {CF2\\confusion matrix\\(after retraining)};
+\draw[arr] (s1)--(c1); \draw[arr] (c1)--(p1); \draw[arr] (p1)--(m1);
+\draw[arr] (s2)--(g2); \draw[arr] (g2)--(c2); \draw[arr] (c2)--(p2); \draw[arr] (p2)--(m2);
+\node[font=\bfseries\scriptsize, text=GWBlue, anchor=south west] at (s1.north west) {Path 1: network only};
+\node[font=\bfseries\scriptsize, text=GWBlue, anchor=south west] at (s2.north west) {Path 2: SOM-assisted network};
+\draw[arr, dashed] (m1.south) -- ++(0,-5mm) -| node[pos=0.25, above, font=\scriptsize\itshape] {comparison of predictions} (m2.north);
+\end{tikzpicture}
+\caption{End-to-end comparison: sample $\rightarrow$ network $\rightarrow$ prediction (CF1) against sample $\rightarrow$ SOM-guided retraining $\rightarrow$ network $\rightarrow$ prediction (CF2), on the same test samples. The dashed box is the step that uses the SOM.}
+\label{fig:endtoend}
+\end{figure}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Leakage control}
+
+All development choices use the training and validation images only. The scaler, the SOM, k-means, the nearest-neighbour reference, the novelty detectors and the QE threshold are fitted on training embeddings, and all error statistics use validation images. SVHN images are used only for scoring, never for fitting or choosing.
+The test images are used once, after the success criteria are fixed. What was decided before and after seeing results: \tbd.
+
+\subsection{Phase 1: Baseline ResNet-18}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{|l|c|}
+\hline
+\textbf{Measure} & \textbf{ResNet-18 on CIFAR-10} \\ \hline
+Test accuracy (95\% Wilson interval) & \tbd \\ \hline
+Macro F1-score (test) & \tbd \\ \hline
+Validation accuracy and number of mistakes & \tbd \\ \hline
+Mean confidence, right / wrong (validation) & \tbd \\ \hline
+\end{tabular}
+\caption{The baseline network.}
+\label{tab:baseline}
+\end{table}
+
+The most common confusions: \tbd.
+
+\subsection{Phase 2: SOM structure and where mistakes gather}
+
+Map quality (QE and TE1) and purity against shuffled labels: \tbd. Where the mistakes gather (Table~\ref{tab:phase2} and Figure~\ref{fig:maps}): \tbd.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Measure (validation images)} & \textbf{10$\times$10} & \textbf{15$\times$15} & \textbf{20$\times$20} \\ \hline
+Hotspot cells & 5 & 11 & 20 \\ \hline
+Concentration ratio (95\% interval) & \tbd & \tbd & \tbd \\ \hline
+Chance level (median) & \tbd & \tbd & \tbd \\ \hline
+Spearman, error rate vs.\ purity & \tbd & \tbd & \tbd \\ \hline
+Spearman, error rate vs.\ class mix (entropy) & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\caption{Where mistakes gather, on three grid sizes. The ratios should not be used to compare grids or datasets with each other.}
+\label{tab:phase2}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.40\textwidth}\centering
+\resultfig{\linewidth}{p2_u_matrix.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.58\textwidth}\centering
+\resultfig{\linewidth}{p2_validation_complex_error_map.pdf}
+\end{minipage}
+\caption{Left: U-matrix of the SOM (high values mark borders between groups of cells). Right: validation error map (fill: most common true class; edge: most common wrong answer; size: how many mistakes).}
+\label{fig:maps}
+\end{figure}
+
+\subsection{Comparison with baselines}
+
+Table~\ref{tab:error-pattern-baselines} compares the SOM with the baselines on the same validation images. Main finding: \tbd.
+
+{\setlength{\tabcolsep}{3pt}\input{tables/error_pattern_baselines.tex}}
+
+\subsection{Phase 3: Novelty detection}\label{sec:p3results}
+
+\textbf{Far novelty (Table~\ref{tab:novelty}).} \tbd. Where the SVHN images land on the map (Figure~\ref{fig:overlay}): \tbd.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Novelty score} & \textbf{AUROC (95\% interval)} & \textbf{AUPR} & \textbf{FPR at 95\% TPR} \\ \hline
+SOM quantization error & \tbd & \tbd & \tbd \\ \hline
+SOM U-matrix score & \tbd & \tbd & \tbd \\ \hline
+Maximum softmax probability & \tbd & \tbd & \tbd \\ \hline
+Energy & \tbd & \tbd & \tbd \\ \hline
+Mahalanobis distance & \tbd & \tbd & \tbd \\ \hline
+Nearest-neighbour distance & \tbd & \tbd & \tbd \\ \hline
+Embedding length alone & \tbd & \tbd & \tbd \\ \hline
+Random score (control) & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\caption{Far novelty with CIFAR-10 validation images as normal data and 26,032 SVHN test images as novel data. AUPR treats SVHN as the positive class. Mean embedding length, CIFAR-10 / SVHN: \tbd.}
+\label{tab:novelty}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\resultfig{0.95\textwidth}{p3_svhn_som_overlay.pdf}
+\caption{Where the SVHN test images land on the SOM: images per cell (left), the share missed at the threshold, and the most common CIFAR-10 class of each cell. Descriptive only.}
+\label{fig:overlay}
+\end{figure}
+
+\textbf{Near novelty: held-out classes (Table~\ref{tab:heldout}).} \tbd.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Split} & \textbf{Unknown classes} & \textbf{SOM QE} & \textbf{Max-softmax} & \textbf{Energy} & \textbf{Mahalanobis} & \textbf{kNN} & \textbf{Length} \\ \hline
+\tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\multicolumn{2}{|c|}{\textbf{Mean}} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\multicolumn{2}{|c|}{QE minus score (95\% interval)} & -- & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\caption{Near novelty: AUROC for telling the held-out classes from the known ones, one row per class split. Length: embedding length alone.}
+\label{tab:heldout}
+\end{table}
+
+\subsection{Phase 4: Guided retraining}\label{sec:p4results}
+
+\textbf{Targeted augmentation (Table~\ref{tab:retraining}).} \tbd.
+
+\textbf{The SOM against confidence as a selector.} \tbd.
+
+\textbf{Curriculum learning, order and exclusion apart.} \tbd.
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\small
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.28\textwidth}|C{0.10\textwidth}|C{0.10\textwidth}|C{0.12\textwidth}|C{0.09\textwidth}|C{0.11\textwidth}|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{Test images}} & \multicolumn{2}{c|}{\textbf{New SOM (validation)}} & \textbf{SVHN} \\ \hline
+\textbf{Arm} & \textbf{Accuracy (\%)} & \textbf{Hotspot error (\%)} & \textbf{Hotspot error rate} & \textbf{Purity} & \textbf{QE AUROC} \\ \hline
+None (normal training, CF1) & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+Random (augmentation) & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+Least confident (augmentation) & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+SOM-guided (augmentation, CF2) & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+Curriculum, order only & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+Curriculum, exclusion only & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\caption{Retraining results, mean over 5 seeds, with intervals over the seeds. The hotspots are defined by the SOM, so accuracy on all images is given beside the hotspot error as a measure that does not depend on the map.}
+\label{tab:retraining}
+\end{table}
+
+\textbf{What the new maps show (Figure~\ref{fig:reanalysis}).} \tbd.
+
+\textbf{Novelty detection after retraining.} \tbd.
+
+\begin{figure}[H]
+\centering
+\resultfig{\textwidth}{p4_map_measures_by_arm.pdf}
+\caption{Measures of the new SOMs on validation images. Each dot is one network seed, the black bar is the mean over seeds, and the dashed line is the Phase 2 map.}
+\label{fig:reanalysis}
+\end{figure}
+
+\subsection{End-to-end comparison}
+
+Mistakes fixed and newly made from CF1 to CF2, and the net change in per cent (Figure~\ref{fig:cf}): \tbd.
+
+\begin{figure}[H]
+\centering
+\resultfig{\textwidth}{p4_confusion_standard_vs_augmented_som.pdf}
+\caption{CF1 (normal training) and CF2 (SOM-guided augmentation): mean test confusion matrices over 5 seeds, and their difference (blue: fewer cases, red: more).}
+\label{fig:cf}
+\end{figure}
+
+\subsection{ResNet-18 next to ViT-Tiny}
+
+\begin{table}[H]
+\centering
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|>{\raggedright\arraybackslash}p{0.44\textwidth}|C{0.22\textwidth}|C{0.22\textwidth}|}
+\hline
+\textbf{Result on CIFAR-10} & \textbf{ResNet-18} & \textbf{ViT-Tiny} \\ \hline
+Test accuracy of the baseline network & \tbd & \tbd \\ \hline
+SOM purity (shuffled labels) & \tbd & \tbd \\ \hline
+Hotspot concentration ratio (95\% interval) & \tbd & \tbd \\ \hline
+Mistake finding AUROC: SOM / k-means / max-softmax & \tbd & \tbd \\ \hline
+SVHN: SOM QE / energy AUROC & \tbd & \tbd \\ \hline
+Unseen classes: QE minus max-softmax & \tbd & \tbd \\ \hline
+SOM copies minus random copies, hotspot error & \tbd & \tbd \\ \hline
+Curriculum, order only / exclusion only, minus normal & \tbd & \tbd \\ \hline
+\end{tabular}
+\caption{The same design on the same dataset with two networks. The ViT-Tiny values come from its own report.}
+\label{tab:networks}
+\end{table}
+
+\section{Discussion and Limitations}
+
+What works, what does not, what works best, and why: \tbd.
+
+\textbf{Limitations.} \tbd
+
+\section{Conclusion}
+
+\tbd
+
+\clearpage
+\printbibliography[title={References}]
+
+\end{document}

@@ -60,14 +60,15 @@ def plot_sample_images(
     dataset: Any,
     num_samples_per_class: int,
     output_path: str | Path,
+    num_classes: int,
 ) -> Path:
     """Plot representative sample images per class and save them as a PDF (pdf/ folder)."""
 
-    num_classes = 10
     fig, axes = plt.subplots(
         num_classes,
         num_samples_per_class,
         figsize=(num_samples_per_class * 1.5, num_classes * 1.5),
+        squeeze=False,
     )
 
     class_counts = {i: 0 for i in range(num_classes)}
@@ -76,8 +77,8 @@ def plot_sample_images(
         lbl = label.item() if hasattr(label, "item") else int(label)
         if class_counts[lbl] < num_samples_per_class:
             ax = axes[lbl, class_counts[lbl]]
-            # Convert from [1, 28, 28] tensor to [28, 28] numpy array
-            img_np = img.squeeze().numpy() if hasattr(img, "numpy") else np.squeeze(img)
+            # Channel first to what imshow draws: H x W for grey images, H x W x 3 for colour
+            img_np = np.squeeze(np.moveaxis(np.asarray(img), 0, -1))
             ax.imshow(img_np, cmap="gray")
             ax.axis("off")
             if class_counts[lbl] == 0:

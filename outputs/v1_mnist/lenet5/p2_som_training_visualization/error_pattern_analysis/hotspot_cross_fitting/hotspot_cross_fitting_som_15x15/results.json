@@ -1,0 +1,487 @@
+{
+  "config": "hotspot_cross_fitting.yaml",
+  "config_sha256": "ac2db4255c7be36c71818acc70e3afcf68091fbb78458893e7d0826efd208286",
+  "environment": {
+    "numpy": "2.4.4",
+    "python": "3.13.18",
+    "scipy": "1.18.0"
+  },
+  "error_detection": {
+    "kmeans_cell": {
+      "auroc": 0.6630167429736323,
+      "lower": 0.611853510274923,
+      "minus_som_cell": {
+        "difference": -0.013863290779667803,
+        "lower": -0.08523120815111856,
+        "undefined_draws": 0,
+        "upper": 0.0586324434248634
+      },
+      "undefined_draws": 0,
+      "upper": 0.7163766169139597
+    },
+    "knn_impurity": {
+      "auroc": 0.8741561674965745,
+      "lower": 0.8141691943628029,
+      "minus_som_cell": {
+        "difference": 0.1972761337432744,
+        "lower": 0.09979999759314448,
+        "undefined_draws": 0,
+        "upper": 0.29339931268392916
+      },
+      "undefined_draws": 0,
+      "upper": 0.9308773047323334
+    },
+    "max_softmax": {
+      "auroc": 0.9810200347558734,
+      "lower": 0.9713410248235504,
+      "minus_som_cell": {
+        "difference": 0.30414000100257327,
+        "lower": 0.22814350684540857,
+        "undefined_draws": 0,
+        "upper": 0.38002956002799815
+      },
+      "undefined_draws": 0,
+      "upper": 0.9885096108377036
+    },
+    "som_cell": {
+      "auroc": 0.6768800337533001,
+      "lower": 0.6021511436138025,
+      "undefined_draws": 0,
+      "upper": 0.7526432984467828
+    }
+  },
+  "headline_map": "som_15x15_nb11_ep250_s42_v2",
+  "inputs_sha256": {
+    "kmeans_cells_s0": "c1a342241d6f0ad40a48384d15fff32e53afa69e544127e5c9bcce74b7739d38",
+    "kmeans_cells_s1": "12f9d97bbe9c9c00fbd40cd261dbbd1dc88aa1d1b8b05811ce58b2c3a4ab861c",
+    "kmeans_cells_s2": "f0c9f62818bcb640b97def214ab32f5fb1469986df2a057c85219534fe42421f",
+    "kmeans_cells_s3": "96471a0ec08073540e374a69e4bc860e23d5c6c2e292b6e564f0aa9aed8d0b06",
+    "kmeans_cells_s4": "454616621db923ea7a493553fa06171e1aa2250d93d8b84faa3f900159852664",
+    "kmeans_cells_s5": "69ff643e539d22624fe31ddcf7e2f5f9ae2f783c6823c818ffc34b2e13fc2f96",
+    "kmeans_cells_s6": "82c3d8c61be8774f27bc81e8b7caf13a78f58030a9623dbc078cbf36c7d9e17b",
+    "kmeans_cells_s7": "71e59f43d3c5936515537c620e49d72f1c42afb820adbc3b260e0e7fbaf2c3eb",
+    "kmeans_cells_s8": "9661b5fae0834f97c4ab24c93c645dbebca0e4794d33830025b7388104198925",
+    "kmeans_cells_s9": "f2dfcf59a35e22c4e9f14170edb1b269466f2958ef9ca4aac38f72373fa3ef59",
+    "som_model": "e02d4849353348b7b7a0d7dca61a17d34a80b20d9d476d69542f1456555c1831",
+    "train_features": "26faeeac9af896cbd72776b0ad87bc3573218916894d615cedcbdb3c9cd68d65",
+    "val_cells_som": "bcfdb20a244d96d5c3e6b6eb797b98cf3c2ee83ef99bc6f1fae234564b454369",
+    "val_features": "e48dd43f769cbf2988dbfbab80c06d83b6f25e4fdbe39b74bf75472b2521671d"
+  },
+  "kmeans_cells": {
+    "0": {
+      "chance_median_ratio": 0.9335861928520517,
+      "chance_p95_ratio": 2.0835170649969132,
+      "error_share": 0.17391304347826086,
+      "image_share": 0.04,
+      "interval": {
+        "error_share": {
+          "lower": 0.06935351882160393,
+          "undefined_draws": 0,
+          "upper": 0.2897793263646922
+        },
+        "image_share": {
+          "lower": 0.03485714285714286,
+          "undefined_draws": 0,
+          "upper": 0.04542857142857143
+        },
+        "ratio": {
+          "lower": 1.7166515610531352,
+          "undefined_draws": 0,
+          "upper": 7.150023486986558
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 4.3478260869565215,
+      "testable": true
+    },
+    "1": {
+      "chance_median_ratio": 0.9550663998544661,
+      "chance_p95_ratio": 2.238095969354136,
+      "error_share": 0.1956521739130435,
+      "image_share": 0.03666666666666667,
+      "interval": {
+        "error_share": {
+          "lower": 0.08459595959595959,
+          "undefined_draws": 0,
+          "upper": 0.3151629072681704
+        },
+        "image_share": {
+          "lower": 0.031619047619047616,
+          "undefined_draws": 0,
+          "upper": 0.04171428571428572
+        },
+        "ratio": {
+          "lower": 2.306388782622837,
+          "undefined_draws": 0,
+          "upper": 8.584509047964294
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 5.335968379446641,
+      "testable": true
+    },
+    "2": {
+      "chance_median_ratio": 0.9432267337405678,
+      "chance_p95_ratio": 2.0708649905441026,
+      "error_share": 0.21739130434782608,
+      "image_share": 0.042666666666666665,
+      "interval": {
+        "error_share": {
+          "lower": 0.10249269232170177,
+          "undefined_draws": 0,
+          "upper": 0.3399122807017544
+        },
+        "image_share": {
+          "lower": 0.03742857142857143,
+          "undefined_draws": 0,
+          "upper": 0.048190476190476186
+        },
+        "ratio": {
+          "lower": 2.3225266624840053,
+          "undefined_draws": 0,
+          "upper": 7.826861992899592
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 5.095108695652174,
+      "testable": true
+    },
+    "3": {
+      "chance_median_ratio": 0.9461681892511933,
+      "chance_p95_ratio": 2.1333900321100643,
+      "error_share": 0.22826086956521738,
+      "image_share": 0.04438095238095238,
+      "interval": {
+        "error_share": {
+          "lower": 0.10833333333333334,
+          "undefined_draws": 0,
+          "upper": 0.35886912904696766
+        },
+        "image_share": {
+          "lower": 0.03895238095238095,
+          "undefined_draws": 0,
+          "upper": 0.05
+        },
+        "ratio": {
+          "lower": 2.481533034651201,
+          "undefined_draws": 0,
+          "upper": 8.089508141754862
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 5.143217018100392,
+      "testable": true
+    },
+    "4": {
+      "chance_median_ratio": 0.9399902968743548,
+      "chance_p95_ratio": 2.0753351580577486,
+      "error_share": 0.20652173913043478,
+      "image_share": 0.039047619047619046,
+      "interval": {
+        "error_share": {
+          "lower": 0.09170190274841437,
+          "undefined_draws": 0,
+          "upper": 0.3300581617086191
+        },
+        "image_share": {
+          "lower": 0.0339047619047619,
+          "undefined_draws": 0,
+          "upper": 0.04419047619047619
+        },
+        "ratio": {
+          "lower": 2.397208364628673,
+          "undefined_draws": 0,
+          "upper": 8.449994462328322
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 5.28897136797455,
+      "testable": true
+    },
+    "5": {
+      "chance_median_ratio": 0.9474709886071885,
+      "chance_p95_ratio": 2.13715933340533,
+      "error_share": 0.17391304347826086,
+      "image_share": 0.042095238095238095,
+      "interval": {
+        "error_share": {
+          "lower": 0.06957418569785594,
+          "undefined_draws": 0,
+          "upper": 0.28872180451127816
+        },
+        "image_share": {
+          "lower": 0.03676190476190476,
+          "undefined_draws": 0,
+          "upper": 0.047619047619047616
+        },
+        "ratio": {
+          "lower": 1.6387168038787743,
+          "undefined_draws": 0,
+          "upper": 6.844692170914768
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 4.131418453669093,
+      "testable": true
+    },
+    "6": {
+      "chance_median_ratio": 0.9461600608679965,
+      "chance_p95_ratio": 2.0896907912503373,
+      "error_share": 0.20652173913043478,
+      "image_share": 0.04228571428571429,
+      "interval": {
+        "error_share": {
+          "lower": 0.09430894308943089,
+          "undefined_draws": 0,
+          "upper": 0.3310219631146175
+        },
+        "image_share": {
+          "lower": 0.03695238095238095,
+          "undefined_draws": 0,
+          "upper": 0.047714285714285716
+        },
+        "ratio": {
+          "lower": 2.363152706600615,
+          "undefined_draws": 0,
+          "upper": 7.958373250140371
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 4.883960047003526,
+      "testable": true
+    },
+    "7": {
+      "chance_median_ratio": 0.9530725242806571,
+      "chance_p95_ratio": 2.1421459095540873,
+      "error_share": 0.1956521739130435,
+      "image_share": 0.04295238095238095,
+      "interval": {
+        "error_share": {
+          "lower": 0.0836642087351106,
+          "undefined_draws": 0,
+          "upper": 0.31779053084648495
+        },
+        "image_share": {
+          "lower": 0.03761904761904762,
+          "undefined_draws": 0,
+          "upper": 0.04847619047619048
+        },
+        "ratio": {
+          "lower": 1.9599082221603075,
+          "undefined_draws": 0,
+          "upper": 7.398227886981553
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 4.555094958064205,
+      "testable": true
+    },
+    "8": {
+      "chance_median_ratio": 0.9332643109915597,
+      "chance_p95_ratio": 2.126736684865229,
+      "error_share": 0.1956521739130435,
+      "image_share": 0.043904761904761905,
+      "interval": {
+        "error_share": {
+          "lower": 0.08386820710312366,
+          "undefined_draws": 0,
+          "upper": 0.3159097987149224
+        },
+        "image_share": {
+          "lower": 0.03838095238095238,
+          "undefined_draws": 0,
+          "upper": 0.049523809523809526
+        },
+        "ratio": {
+          "lower": 1.9406794323249137,
+          "undefined_draws": 0,
+          "upper": 7.2586911236866065
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 4.4562859568046775,
+      "testable": true
+    },
+    "9": {
+      "chance_median_ratio": 0.9432267337405678,
+      "chance_p95_ratio": 2.0835699193110937,
+      "error_share": 0.21739130434782608,
+      "image_share": 0.036476190476190475,
+      "interval": {
+        "error_share": {
+          "lower": 0.1040443584704823,
+          "undefined_draws": 0,
+          "upper": 0.3423529411764706
+        },
+        "image_share": {
+          "lower": 0.03152380952380952,
+          "undefined_draws": 0,
+          "upper": 0.041619047619047625
+        },
+        "ratio": {
+          "lower": 2.7276625008679063,
+          "undefined_draws": 0,
+          "upper": 9.46803557120493
+        }
+      },
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 5.9598138267680785,
+      "testable": true
+    }
+  },
+  "maps": {
+    "som_10x10_nb7_ep250_s42_v2": {
+      "chance_median_ratio": 0.936263425664217,
+      "chance_p95_ratio": 2.1419857831219167,
+      "concentrated": true,
+      "error_share": 0.13043478260869565,
+      "image_share": 0.01638095238095238,
+      "interval": {
+        "error_share": {
+          "lower": 0.037836147592245156,
+          "undefined_draws": 0,
+          "upper": 0.23711674528301874
+        },
+        "image_share": {
+          "lower": 0.012952380952380951,
+          "undefined_draws": 0,
+          "upper": 0.019904761904761904
+        },
+        "ratio": {
+          "lower": 2.3872090660407266,
+          "undefined_draws": 0,
+          "upper": 14.313244205757178
+        }
+      },
+      "model_sha256": "f51cbbddbd0645cc338879f144a83f035576bac6d4dd5a417dcb994d854ef960",
+      "n_hotspots": 5,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 7.962588473205257,
+      "repeated_splits_stability_check": {
+        "file": "som_10x10_nb7_ep250_s42_v2_error_pattern_robustness.json",
+        "median_ratio": 10.48271735691787,
+        "n_ratios": 200,
+        "ratio_p2_5": 5.4331841432225065,
+        "ratio_p97_5": 17.255114335520926,
+        "sha256": "385220b6e5035a969187aa5a5c7364d6b1850d647c1e2be80affa39c9c4d7718"
+      },
+      "som_grid": [
+        10,
+        10
+      ],
+      "testable": true
+    },
+    "som_15x15_nb11_ep250_s42_v2": {
+      "chance_median_ratio": 0.9663887943320777,
+      "chance_p95_ratio": 2.1021894186052315,
+      "concentrated": true,
+      "error_share": 0.1956521739130435,
+      "image_share": 0.015809523809523808,
+      "interval": {
+        "error_share": {
+          "lower": 0.08488372093023255,
+          "undefined_draws": 0,
+          "upper": 0.31727306547619033
+        },
+        "image_share": {
+          "lower": 0.012380952380952381,
+          "undefined_draws": 0,
+          "upper": 0.019333333333333334
+        },
+        "ratio": {
+          "lower": 5.537689687768644,
+          "undefined_draws": 0,
+          "upper": 20.08246329006633
+        }
+      },
+      "model_sha256": "e02d4849353348b7b7a0d7dca61a17d34a80b20d9d476d69542f1456555c1831",
+      "n_hotspots": 11,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 12.375589313776846,
+      "repeated_splits_stability_check": {
+        "file": "som_15x15_nb11_ep250_s42_v2_error_pattern_robustness.json",
+        "median_ratio": 11.134676564156946,
+        "n_ratios": 200,
+        "ratio_p2_5": 6.14769218156478,
+        "ratio_p97_5": 17.576086956521742,
+        "sha256": "10b14d13262082ccfaec373eb4871e49f30044c6a3bfe861dff0ff14ede37794"
+      },
+      "som_grid": [
+        15,
+        15
+      ],
+      "testable": true
+    },
+    "som_20x20_nb15_ep250_s42_v2": {
+      "chance_median_ratio": 0.921336435887628,
+      "chance_p95_ratio": 2.0451653448520037,
+      "concentrated": true,
+      "error_share": 0.25,
+      "image_share": 0.01838095238095238,
+      "interval": {
+        "error_share": {
+          "lower": 0.12777777777777777,
+          "undefined_draws": 0,
+          "upper": 0.38298611111111114
+        },
+        "image_share": {
+          "lower": 0.014761904761904763,
+          "undefined_draws": 0,
+          "upper": 0.022095238095238095
+        },
+        "ratio": {
+          "lower": 7.085590935417447,
+          "undefined_draws": 0,
+          "upper": 20.701835483326207
+        }
+      },
+      "model_sha256": "d77375b5d2220c8c1d9cda9bdc87e28daeec93ef3ce578321123883d0c03da86",
+      "n_hotspots": 20,
+      "p_value_vs_chance": 0.000999000999000999,
+      "ratio": 13.601036269430052,
+      "repeated_splits_stability_check": {
+        "file": "som_20x20_nb15_ep250_s42_v2_error_pattern_robustness.json",
+        "median_ratio": 13.391399575556402,
+        "n_ratios": 200,
+        "ratio_p2_5": 7.9589525880576755,
+        "ratio_p97_5": 19.272716760575225,
+        "sha256": "67012653b31fcfd2871dbe294a51edee9fbe47721412040730eb2f91890f93d5"
+      },
+      "som_grid": [
+        20,
+        20
+      ],
+      "testable": true
+    }
+  },
+  "run_id": "hotspot_cross_fitting_som_15x15",
+  "settings": {
+    "alpha": 0.05,
+    "bootstrap_resamples": 5000,
+    "bootstrap_seed": 2026,
+    "confidence": 0.95,
+    "hotspot_fraction": 0.05,
+    "knn_neighbors": 15,
+    "min_errors": 20,
+    "min_hotspots": 5,
+    "shuffle_seed_base": 9000,
+    "shuffles": 1000,
+    "split_seed": 20261221
+  },
+  "split": "val",
+  "status": "exploratory",
+  "test_used": false,
+  "validation_errors": 92,
+  "validation_samples": 10500,
+  "verdict": "holds"
+}

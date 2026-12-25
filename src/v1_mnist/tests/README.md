@@ -18,6 +18,7 @@ python -m pytest src/v1_mnist/tests -q
 | [`p2_som_training_visualization/`](p2_som_training_visualization/README.md) | Tests for the Phase 2 code, one folder per step, with the same names as `component/p2_som_training_visualization/`. |
 | [`p3_novelty_detection/`](p3_novelty_detection/README.md) | Tests for the Phase 3 code, one folder per step, with the same names as `component/p3_novelty_detection/`. |
 | [`p4_guided_retraining/`](p4_guided_retraining/README.md) | Tests for the Phase 4 code, one folder per step, with the same names as `component/p4_guided_retraining/`. |
+| [`models/`](models/README.md) | Tests for the code in `component/models/`. |
 | [`pipeline/`](pipeline/README.md) | Tests for the code in `component/pipeline/`. |
 | [`utils/`](utils/README.md) | Tests for the code in `component/utils/`. |
 

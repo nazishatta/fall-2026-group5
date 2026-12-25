@@ -22,6 +22,7 @@ def test_real_config_gives_the_protocol_settings() -> None:
     """Check that real config gives the protocol settings."""
     s = load_ablation_settings(DEFAULT_CONFIG, CODE_ROOT)
     assert s.layers == ("fc1", "fc2")
+    assert s.reference_layer == "fc2" and s.reference_tolerance == 1e-4
     assert s.som_seeds == (1, 2, 3, 4, 5)
     assert (s.recipe.grid_height, s.recipe.grid_width, s.recipe.init_neighborhood, s.recipe.epochs) == (15, 15, 11, 250)
     assert s.run_id == "feature_layer_ablation_som15x15_nb11_ep250_seeds5"
@@ -39,7 +40,8 @@ def _config_with(tmp_path: Path, **changes: object) -> Path:
     return path
 
 
-@pytest.mark.parametrize("changes", [{"layers": ["fc2", "fc1"]}, {"layers": ["fc1", "fc3"]},
+@pytest.mark.parametrize("changes", [{"layers": ["fc2", "fc1"]}, {"layers": ["fc1", "fc3"]}, {"layers": ["fc3", "fc2"]},
+                                     {"layers": ["fc2", "fc2"]},
                                      {"som_seeds": [1]}, {"som_seeds": [1, 42]}])
 def test_bad_layers_or_seeds_are_refused(tmp_path: Path, changes: dict) -> None:
     """Check that bad layers or seeds are refused."""

@@ -8,13 +8,14 @@
            error_pattern_analysis   p2_som_training_visualization/run_error_pattern_analysis.py
            (report)                 p2_som_training_visualization/run_interactive_report.py,
                                     after error_pattern_analysis
-           error_pattern_baselines, error_detector_budget, grid_comparison, som_optuna,
-           feature_layer_ablation   (study_steps.py)
+           error_pattern_baselines, error_detector_budget, hotspot_cross_fitting,
+           grid_comparison, som_optuna, feature_layer_ablation   (study_steps.py)
   Phase 3  novelty_detection        p3_novelty_detection/run_*.py (three runners, run in the
                                     order their results depend on each other; see
                                     ORDER below)
            held_out_class_novelty   (study_steps.py)
   Phase 4  guided_retraining        pools, transform check, both experiments (study_steps.py)
+           curriculum_order_exclusion   order and exclusion apart (study_steps.py)
            guided_retraining_test   the single test pass and everything after it (study_steps.py)
 
 By default it starts at som_nnsom_training: data_pipeline and cnn_baseline_training

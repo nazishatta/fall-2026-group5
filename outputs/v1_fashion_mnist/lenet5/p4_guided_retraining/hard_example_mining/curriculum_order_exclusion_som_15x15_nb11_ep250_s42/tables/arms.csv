@@ -1,0 +1,6 @@
+arm,overall_error_mean,overall_error_std,hotspot_error_mean,hotspot_error_std,non_hotspot_error_mean,non_hotspot_error_std,overall_error_best_epoch_mean,overall_error_best_epoch_std
+standard,0.08741,0.001715,0.378723,0.014515,0.075181,0.001463,0.086514,0.001529
+order_only,0.091067,0.003103,0.393381,0.023078,0.078377,0.002525,0.090838,0.002904
+exclusion_only,0.1104,0.003454,0.48747,0.024704,0.094572,0.002599,0.109219,0.002943
+order_only_random,0.090933,0.002817,0.386761,0.012238,0.078515,0.002916,0.09019,0.002095
+exclusion_only_random,0.097086,0.002099,0.407092,0.014611,0.084073,0.00215,0.096,0.001313

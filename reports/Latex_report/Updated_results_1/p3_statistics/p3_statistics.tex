@@ -1,0 +1,236 @@
+% Update report: Phase 3: Near-Novelty Statistics (Results on MNIST and Fashion-MNIST).
+% Holds only the sections of Final_Report/Final_report.tex that change, with the same headings and numbers.
+% Build: latexmk -pdf p3_statistics.tex (BibTeX), or pdflatex, bibtex, pdflatex, pdflatex.
+
+\documentclass{scrartcl}
+\input{File_Setup.tex}
+\usepackage{graphicx}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+\captionsetup[figure]{name=Fig., labelsep=period, font=small, justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, font=small, labelfont=normalfont, textfont=sc, justification=centering, skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+% room for Roman table numbers such as XVIII in the list of tables
+\DeclareTOCStyleEntry[numwidth=3.2em]{tocline}{table}
+\usetikzlibrary{arrows.meta, positioning}
+\definecolor{GWBlue}{RGB}{0,51,102}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{ {fig/} }
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+% algorithms in a smaller font, so that the boxes stay compact.
+% File_Setup.tex loads keystroke, which redefines \Return, so the algorithms write \textbf{return} instead.
+\AtBeginEnvironment{algorithmic}{\small}
+
+\renewenvironment{abstract}{
+    \centering
+    \textbf{Abstract}
+    \vspace{0.5cm}
+    \par\itshape\small
+    \begin{minipage}{0.9\linewidth}}{\end{minipage}
+    \noindent\ignorespaces
+}
+
+% ---- Only for this update report; do not copy to the final report ----
+% \where{...}: grey note saying where the text below goes in Final_Report/Final_report.tex
+\newcommand{\where}[1]{\par\medskip\noindent{\footnotesize\color{gray}\textsf{Final report: #1}}\par\nopagebreak\smallskip\nopagebreak}
+% \tbd: value that has not been measured yet
+\newcommand{\tbd}{\textbf{[TBD]}}
+% \finallabel{label}{number}: number that a label has in the final report, for items not repeated here
+\makeatletter
+\newcommand{\finallabel}[2]{\AtBeginDocument{\@namedef{r@#1}{{#2}{}{}{Doc-Start}{}}}}
+\makeatother
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	\includegraphics[width=0.45\textwidth]{GW_logo.pdf}\par
+	\vspace{0.8cm}
+	{\scshape\LARGE Data Science Program \par}
+	\vspace{0.5cm}
+	{\scshape\Large Capstone Report - Updated Results\par}
+	\vspace{0.8cm}
+	{\LARGE\bfseries Phase 3: Near-Novelty Statistics\par}
+	\vspace{0.6cm}
+	{\large Results on MNIST and Fashion-MNIST\par}
+	\vspace{0.8cm}
+	{\Large\itshape Fyrooz Anika Khan\\ Nazish Atta\par}
+	\vspace{0.6cm}
+	{\large supervised by\par}
+	\vspace{0.15cm}
+	{\Large\itshape Dr. Amir Jafari\par}
+	{\large Associate Professor\par}
+
+	\vfill
+	\begin{abstract}
+	\where{Abstract, the sentence that starts ``On clothing classes withheld from training''}
+	\tbd: the difference between the map's quantization error and the network's confidence on unseen classes, with its interval over independent class splits.
+	\end{abstract}
+	\vfill
+\end{titlepage}
+\tableofcontents
+\listoftables
+\newpage
+\noindent This report holds only the sections of the final report that these results change. Sections, tables and algorithms keep the numbers they have in the final report, and each grey note says what the text below it replaces or adds.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\setcounter{section}{3}
+\section{Solution and Methodology}\label{sec:method}
+\setcounter{subsection}{3}
+\subsection{Phase 3: Novelty Detection}
+\where{replaces the bullet ``Near novelty''}
+\begin{itemize}
+  \item \textbf{Near novelty.} Because SVHN differs strongly from both datasets, it provides an easy test. For a harder test we follow the open-set protocol~\cite{neal2018open}: in each class split, a new LeNet-5 and a new $15\times15$ SOM are trained on some of the classes only, and the validation images of the remaining classes serve as novel data (Tables~\ref{tab:near_mnist} and~\ref{tab:near_fashion}). In the first version of this test the five splits shared classes and images, so they were not separate pieces of evidence. The new splits are independent: \tbd\ (how the classes and images are divided, the number of splits, and the seeds). The maximum softmax probability is a strong baseline in this setting~\cite{vaze2022openset}. The hypotheses are: \tbd. Each is tested with \tbd\ (type of interval) over the splits.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimentation protocol}
+\where{changes the bullets ``Uncertainty'' and ``Exploratory analyses''}
+\begin{itemize}
+  \item \textbf{Uncertainty.} Near-novelty differences are reported with \tbd\ (type of interval) over \tbd\ independent class splits.
+  \item \textbf{Exploratory analyses.} The new near-novelty statistics are \tbd\ (exploratory or pre-specified, and why).
+\end{itemize}
+
+\setcounter{subsection}{2}
+\subsection{Data tables}
+\subsubsection*{Phase 3: novelty detection}
+\where{replaces Table~\ref{tab:near}}
+\setcounter{table}{7}
+\begin{table}[H]
+\centering
+\caption{Near Novelty Detection on Held-Out Classes (Summary)}
+\label{tab:near}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.27\textwidth}|C{0.30\textwidth}|C{0.30\textwidth}|}
+\hline
+\textbf{Mean AUROC over the class splits} & \textbf{MNIST (held-out digits)} & \textbf{Fashion-MNIST (held-out classes)} \\ \hline
+SOM quantization error & \tbd & \tbd \\ \hline
+Maximum softmax probability & \tbd & \tbd \\ \hline
+Energy & \tbd & \tbd \\ \hline
+Mahalanobis distance & \tbd & \tbd \\ \hline
+Nearest-neighbour distance & \tbd & \tbd \\ \hline
+Embedding length alone & \tbd & \tbd \\ \hline
+QE minus max-softmax (H2) & \tbd & \tbd \\ \hline
+QE minus energy (H3) & \tbd & \tbd \\ \hline
+QE minus Mahalanobis (H3) & \tbd & \tbd \\ \hline
+QE minus nearest neighbour (H4) & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+\where{replaces Table~\ref{tab:near_mnist}; one row per split}
+\begin{table}[H]
+\centering
+\caption{Near Novelty per Class Split: MNIST}
+\label{tab:near_mnist}
+\renewcommand{\arraystretch}{1.10}
+\footnotesize
+\begin{tabular}{|c|c|c|c|c|c|c|c|}
+\hline
+\textbf{Split} & \textbf{Unknown digits} & \textbf{QE} & \textbf{MSP} & \textbf{Energy} & \textbf{Maha.} & \textbf{kNN} & \textbf{Length} \\ \hline
+\tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\multicolumn{2}{|c|}{\textbf{Mean}} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+\where{replaces Table~\ref{tab:near_fashion}; one row per split}
+\begin{table}[H]
+\centering
+\caption{Near Novelty per Class Split: Fashion-MNIST}
+\label{tab:near_fashion}
+\renewcommand{\arraystretch}{1.10}
+\footnotesize
+\begin{tabular}{|c|L{0.20\textwidth}|c|c|c|c|c|c|}
+\hline
+\textbf{Split} & \textbf{Unknown classes} & \textbf{QE} & \textbf{MSP} & \textbf{Energy} & \textbf{Maha.} & \textbf{kNN} & \textbf{Length} \\ \hline
+\tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\multicolumn{2}{|c|}{\textbf{Mean}} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+\where{replaces the bullets and the closing paragraph after Table~\ref{tab:near_fashion}}
+\begin{itemize}
+  \item \textbf{H1 (the SOM detects the unseen classes):} \tbd.
+  \item \textbf{Effect of embedding length:} \tbd.
+  \item \textbf{H2 and H3:} \tbd.
+  \item \textbf{H4 (against the nearest-neighbour distance):} \tbd.
+  \item \textbf{Location of unseen classes on the map:} \tbd.
+\end{itemize}
+
+\subsubsection*{What works, what does not, and what works best}
+\where{replaces the row ``Near novelty'' of Table~\ref{tab:whatworks}}
+\setcounter{table}{16}
+\begin{table}[H]
+\centering
+\caption{What Works, What Does Not, and What Works Best}
+\label{tab:whatworks}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Task} & \textbf{SOM result (MNIST / Fashion-MNIST)} & \textbf{What works best} \\ \hline
+Near novelty (unseen classes) & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\subsection{The contribution of the SOM is the map, not the score}
+\where{changes the sentence that starts ``The only setting in which a SOM score outperforms''}
+\tbd
+
+\subsection{Why the results look the way they do}
+\where{changes the bullet ``The SOM scores higher than confidence on unseen clothing classes'', only if the finding changes}
+\tbd
+
+\subsection{What the SOM reveals beyond standard metrics}
+\where{changes the bullet ``Unseen classes of a similar kind'', only if the finding changes}
+\tbd
+
+\subsection{Where simpler methods perform better}
+\where{changes the bullet on near novelty, only if the finding changes}
+\tbd
+
+\setcounter{subsection}{5}
+\subsection{Limitations}
+\where{replaces the sentence that starts ``The near-novelty splits share images and classes''}
+\tbd
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\where{replaces the row ``Novelty detection'' of Table~\ref{tab:summary}, and the near-novelty wording in the paragraph below it}
+
+\begin{table}[H]
+\centering
+\caption{Project Objectives and Findings}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
+\hline
+\textbf{Objective} & \textbf{Result} \\ \hline
+Novelty detection & QE detects SVHN (0.981 and 0.789) but energy is better; on unseen classes: \tbd. \\ \hline
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

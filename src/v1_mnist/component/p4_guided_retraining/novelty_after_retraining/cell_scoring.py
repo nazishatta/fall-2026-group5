@@ -28,7 +28,6 @@ from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.proven
 )
 from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.scoring import (
     cell_metrics,
-    relu_logits,
     score_split,
 )
 from src.v1_mnist.component.p4_guided_retraining.novelty_after_retraining.settings import (
@@ -41,7 +40,7 @@ from src.v1_mnist.component.p4_guided_retraining.som_reanalysis.som_cell import 
     assign,
     model_path,
 )
-from src.v1_mnist.component.utils.cnn_retraining import load_model, resolve_device
+from src.v1_mnist.component.utils.cnn_retraining import resolve_device
 from src.v1_mnist.component.utils.run_provenance import write_json
 from src.v1_mnist.component.utils.run_settings import verify_selected_model
 from src.v1_mnist.component.utils.som_io import (
@@ -84,7 +83,8 @@ def _inputs_for(settings: NoveltySettings, cell: str) -> dict[str, Any]:
 
 def _svhn_features(model: torch.nn.Module, settings: NoveltySettings, device: torch.device) -> tuple[np.ndarray, np.ndarray]:
     """Return the SVHN embeddings and predictions of a retrained network."""
-    loader = svhn_test_loader(settings.svhn_file, settings.image_size, settings.batch_size)
+    loader = svhn_test_loader(settings.svhn_file, settings.image_size, settings.batch_size,
+                              channels=settings.reanalysis.retraining.dataset.channels)
     features, _labels, predictions = FeatureExtractor(model, settings.reanalysis.layer).extract(loader, device)
     return features.astype(np.float32), predictions
 
@@ -97,12 +97,10 @@ def score_cell(settings: NoveltySettings, cell: str, device: torch.device) -> No
         return
     retr = settings.reanalysis.retraining
     inputs = _inputs_for(settings, cell)
-    model = load_model(torch.load(inputs["checkpoint"], map_location="cpu"), retr.train.num_classes, device,
-                       retr.train.in_channels, retr.train.image_size)
-    w = model.fc3.weight.detach().cpu().numpy()
-    b = model.fc3.bias.detach().cpu().numpy()
+    setup = retr.train.setup
+    model = setup.load(torch.load(inputs["checkpoint"], map_location="cpu"), retr.train.num_classes, device)
     svhn_x, svhn_pred = _svhn_features(model, settings, device)
-    logits = {k: relu_logits(x, w, b) for k, x in
+    logits = {k: setup.scores_from_embeddings(model, x) for k, x in
               (("train", inputs["train_x"]), ("normal", inputs["val_x"]), ("novel", svhn_x))}
     if not np.array_equal(logits["normal"].argmax(1), inputs["val_pred"]):
         raise RuntimeError(f"{cell}: reconstructed validation predictions differ from the saved ones.")

@@ -10,7 +10,7 @@ The documents follow the project proposal (`proposals/Project_proposal.md`): one
 | **2: SOM Training & Visualization** | [`p2_som_training_visualization/som_nnsom_training/`](p2_som_training_visualization/som_nnsom_training/README.md) | Choosing the SOM grid size (protocol, pre-registered fair test, results) and the Optuna tuning protocol |
 | | [`p2_som_training_visualization/error_pattern_analysis/`](p2_som_training_visualization/error_pattern_analysis/README.md) | Error-pattern robustness criteria and results, the one error-hotspot rule (`HOTSPOT_RULE.md`), and in `baselines/` the plan for the error-detector comparison |
 | **3: Novelty Detection** | [`p3_novelty_detection/`](p3_novelty_detection/README.md) | QE novelty detection, U-Matrix analysis, benchmark evidence, reproducibility notes, and the held-out-digit test protocol |
-| **4: Guided Retraining** | [`p4_guided_retraining/`](p4_guided_retraining/README.md) | The retraining protocol and its stamp, the SOM re-analysis protocol and results, the max-softmax-arm addendum, and the novelty-after-retraining protocol |
+| **4: Guided Retraining** | [`p4_guided_retraining/`](p4_guided_retraining/README.md) | The retraining protocol and its stamp, the protocol for curriculum learning with order and exclusion apart, the SOM re-analysis protocol and results, the max-softmax-arm addendum, and the novelty-after-retraining protocol |
 | All | `DEVIATIONS.md` | Every time a written rule was not followed or was changed, and what we did about it |
 | All | [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) | One-page reproducibility statement for both datasets: environment, seeds, run IDs, DVC, how to regenerate |
 

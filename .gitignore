@@ -87,11 +87,11 @@ outputs/**
 reports/Latex_report/**/fig/*.pdf
 reports/Latex_report/**/figures/**/*.pdf
 !reports/Latex_report/**/gwu_logo.pdf
-# The final report's figures are small (under 300 KB each) and are kept in git, so the
-# report builds from a clean clone.
+# The figures of the reports below are small (under 300 KB each) and are kept in git, so
+# these reports build from a clean clone.
 !reports/Latex_report/Final_Report/fig/*.pdf
-!reports/Latex_report/v1_mnist_final/fig/*.pdf
-!reports/Latex_report/v1_fashion_mnist_final/fig/*.pdf
+!reports/Latex_report/v1_*/fig/*.pdf
+!reports/Latex_report/Updated_results_1/*/fig/*.pdf
 
 # LaTeX build files, in every report and in the paper (the compiled .pdf stays in git).
 reports/**/*.aux

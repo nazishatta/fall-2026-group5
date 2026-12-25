@@ -4,8 +4,8 @@ The formal capstone report for the whole project, on the theme of the project pr
 (`proposals/Project_proposal.md`): *Post-Training Analysis and Novelty Detection Using Neural Network
 Self-Organizing Maps (NNSOM)*. It merges the results of both datasets, side by side. Its numbers and claims agree with
 the journal paper ([`../../../research_paper/Latex/`](../../../research_paper/Latex/)), and it adds the detail of the two
-per-dataset final reports, [`../v1_mnist_final/`](../v1_mnist_final/README.md) and
-[`../v1_fashion_mnist_final/`](../v1_fashion_mnist_final/README.md), and of the saved result files in `outputs/`
+per-dataset final reports, [`../v1_lenet5_mnist/`](../v1_lenet5_mnist/README.md) and
+[`../v1_lenet5_fashion_mnist/`](../v1_lenet5_fashion_mnist/README.md), and of the saved result files in `outputs/`
 (per-class metrics, per-split near-novelty scores, grid comparison).
 
 The layout follows the program's sample capstone report: a title page with the abstract, a table of contents,
