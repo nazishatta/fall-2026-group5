@@ -1,9 +1,11 @@
-"""Which image datasets the pipeline can load, and how their images become network input.
+"""Which image datasets the pipeline can load, and the form their images are kept in.
 
 A dataset is chosen by ``dataset.name`` in the config (``base.yaml``); the number of channels and
-the image size the network sees come from ``dataset.channels`` and ``dataset.image_size``. Images
+the image size come from ``dataset.channels`` and ``dataset.image_size``. Images
 whose stored size or colour differs are converted (resized, made grey or made colour) on load, so
 the same code serves any dataset in ``SOURCES``. To add a dataset, add one entry to ``SOURCES``.
+What a network needs on top of this (its own size, colour, normalisation: ``model.input``) is done
+batch by batch in ``component/models/``, so keep ``dataset.image_size`` at the dataset's own size.
 
 Sample IDs: the original training images come first (IDs 0 .. n_train - 1), then the original test
 images. Every step finds an image by this ID.
@@ -42,7 +44,7 @@ SOURCES: dict[str, DatasetSource] = {
 
 @dataclass(frozen=True)
 class DatasetSpec:
-    """The dataset a run uses and the input its network expects (defaults: MNIST)."""
+    """The dataset a run uses and the form its images are kept in (defaults: MNIST)."""
 
     name: str = "mnist"
     channels: int = 1
@@ -94,7 +96,7 @@ def load_raw_images(data_root: str | Path, name: str, download: bool) -> tuple[n
 
 
 def to_model_input(images: np.ndarray, channels: int, image_size: int) -> np.ndarray:
-    """Scale stored uint8 images to 0..1 and give them the channels and size the network expects.
+    """Scale stored uint8 images to 0..1 and give them the channels and size in the config.
 
     Grey images that already have the right size are only scaled (N x H x W float32), so MNIST,
     Fashion-MNIST and KMNIST at 28 x 28 are unchanged. Anything else is returned as N x C x H x W

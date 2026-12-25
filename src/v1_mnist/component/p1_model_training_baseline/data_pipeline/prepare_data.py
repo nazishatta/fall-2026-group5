@@ -48,9 +48,7 @@ def prepare_data(
     config = load_config(str(config_path))
     set_seed(require_seed(config))
 
-    output_dir = Path(
-        getattr(config.paths, "output_dir", "./outputs/v1_mnist/lenet5/p1_model_training_baseline/cnn_baseline_training")
-    )
+    output_dir = Path(config.paths.output_dir)
     logs_dir = Path(getattr(config.paths, "logs_dir", output_dir / "logs"))
     log_file = logs_dir / "prepare_data.log"
 
@@ -104,6 +102,7 @@ def prepare_data(
         train_loader.dataset,
         5,
         figures_dir / "sample_images.pdf",
+        num_classes=int(config.dataset.num_classes),
     )
 
     metrics_dir = data_pipeline_dir / "metrics"

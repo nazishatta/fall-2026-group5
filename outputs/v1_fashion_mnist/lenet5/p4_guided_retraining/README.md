@@ -6,7 +6,7 @@ trained with seeds 1-5. Protocol: `src/v1_fashion_mnist/docs/p4_guided_retrainin
 
 ```
 p4_guided_retraining/
-├── hard_example_mining/       the hard-image pools and the curriculum comparison
+├── hard_example_mining/       the hard-image pools, the curriculum comparison, and order and exclusion apart
 ├── targeted_augmentation/     retraining with altered copies of the pool images (transform checks r1, r2, r3)
 ├── som_reanalysis/            new SOMs on the retrained networks (main run and the max-softmax run)
 └── novelty_after_retraining/  SVHN novelty scores on the retrained networks

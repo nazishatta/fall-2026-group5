@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-
+from src.v1_mnist.component.models.interface import ModelSetup
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import (
     resolve_path,
 )
@@ -82,6 +82,13 @@ def embeddings_folder(settings: ReanalysisSettings, cell: str) -> Path:
     return settings.folder("embeddings") / cell
 
 
+def checked_layer(layer: str, setup: ModelSetup) -> str:
+    """Return ``layer`` if it is the model's embedding layer; new and old maps need the same layer."""
+    if layer != setup.embedding_layer:
+        raise ValueError(f"extraction.layer is {layer}, but the Phase 1 embeddings come from {setup.embedding_layer}.")
+    return layer
+
+
 def load_reanalysis_settings(config_path: str | Path | None, repo_root: Path) -> ReanalysisSettings:
     """Read the configs and check the cell list against the retraining run."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
@@ -130,7 +137,7 @@ def load_reanalysis_settings(config_path: str | Path | None, repo_root: Path) ->
         arms=arms,
         seeds=seeds,
         reference=str(raw["cells"]["reference"]),
-        layer=str(raw["extraction"]["layer"]),
+        layer=checked_layer(str(raw["extraction"]["layer"]), retraining.train.setup),
         batch_size=int(raw["extraction"]["batch_size"]),
         device=str(raw["extraction"]["device"]),
         min_agreement=float(raw["extraction"]["min_prediction_agreement"]),

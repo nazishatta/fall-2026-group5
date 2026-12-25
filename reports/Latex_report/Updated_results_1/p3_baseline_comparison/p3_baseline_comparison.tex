@@ -1,0 +1,280 @@
+% Update report: Phase 3: The SOM and Simple Baselines (Results for every model and dataset).
+% Holds only the sections of Final_Report/Final_report.tex that change, with the same headings and numbers.
+% Build: latexmk -pdf p3_baseline_comparison.tex (BibTeX), or pdflatex, bibtex, pdflatex, pdflatex.
+
+\documentclass{scrartcl}
+\input{File_Setup.tex}
+\usepackage{graphicx}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+\captionsetup[figure]{name=Fig., labelsep=period, font=small, justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, font=small, labelfont=normalfont, textfont=sc, justification=centering, skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+% room for Roman table numbers such as XVIII in the list of tables
+\DeclareTOCStyleEntry[numwidth=3.2em]{tocline}{table}
+\usetikzlibrary{arrows.meta, positioning}
+\definecolor{GWBlue}{RGB}{0,51,102}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{ {fig/} }
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+% algorithms in a smaller font, so that the boxes stay compact.
+% File_Setup.tex loads keystroke, which redefines \Return, so the algorithms write \textbf{return} instead.
+\AtBeginEnvironment{algorithmic}{\small}
+
+\renewenvironment{abstract}{
+    \centering
+    \textbf{Abstract}
+    \vspace{0.5cm}
+    \par\itshape\small
+    \begin{minipage}{0.9\linewidth}}{\end{minipage}
+    \noindent\ignorespaces
+}
+
+% ---- Only for this update report; do not copy to the final report ----
+% \where{...}: grey note saying where the text below goes in Final_Report/Final_report.tex
+\newcommand{\where}[1]{\par\medskip\noindent{\footnotesize\color{gray}\textsf{Final report: #1}}\par\nopagebreak\smallskip\nopagebreak}
+% \tbd: value that has not been measured yet
+\newcommand{\tbd}{\textbf{[TBD]}}
+% \finallabel{label}{number}: number that a label has in the final report, for items not repeated here
+\makeatletter
+\newcommand{\finallabel}[2]{\AtBeginDocument{\@namedef{r@#1}{{#2}{}{}{Doc-Start}{}}}}
+\makeatother
+\finallabel{fig:errormap_fashion}{9}
+\finallabel{fig:errormap_mnist}{8}
+\finallabel{tab:baselines}{VI}
+\finallabel{tab:near_fashion}{X}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	\includegraphics[width=0.45\textwidth]{GW_logo.pdf}\par
+	\vspace{0.8cm}
+	{\scshape\LARGE Data Science Program \par}
+	\vspace{0.5cm}
+	{\scshape\Large Capstone Report - Updated Results\par}
+	\vspace{0.8cm}
+	{\LARGE\bfseries Phase 3: The SOM and Simple Baselines\par}
+	\vspace{0.6cm}
+	{\large Results for every model and dataset\par}
+	\vspace{0.8cm}
+	{\Large\itshape Fyrooz Anika Khan\\ Nazish Atta\par}
+	\vspace{0.6cm}
+	{\large supervised by\par}
+	\vspace{0.15cm}
+	{\Large\itshape Dr. Amir Jafari\par}
+	{\large Associate Professor\par}
+
+	\vfill
+	\begin{abstract}
+	\where{Abstract, the sentences that compare the map with the simpler methods}
+	\tbd: where the SOM is better than max-softmax, energy, Mahalanobis and nearest-neighbour, where it is not, and what the map shows that these scores cannot.
+	\end{abstract}
+	\vfill
+\end{titlepage}
+\tableofcontents
+\listoftables
+\newpage
+\noindent This report holds only the sections of the final report that these results change. Sections, tables and algorithms keep the numbers they have in the final report, and each grey note says what the text below it replaces or adds.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\setcounter{section}{3}
+\section{Solution and Methodology}\label{sec:method}
+\setcounter{subsection}{2}
+\subsection{Phase 2: SOM Training and Visualization}
+\setcounter{subsubsection}{6}
+\subsubsection{Baselines for error detection}
+\where{adds one sentence}
+The same comparison is run for every model and dataset: k-means cells, the class impurity of the nearest training embeddings and the network's maximum softmax probability, all on the same validation images as the SOM.
+
+\subsection{Phase 3: Novelty Detection}
+\where{changes the bullet ``Comparison methods''}
+\begin{itemize}
+  \item \textbf{Comparison methods.} For every model and dataset, the SOM's quantization error is compared with the maximum softmax probability~\cite{hendrycks2017baseline}, the energy score~\cite{liu2020energy}, the Mahalanobis distance~\cite{lee2018mahalanobis} and the nearest-neighbour distance~\cite{sun2022knn}. All methods use the same trained network, the same images and the same embeddings or logits, so they differ only in the score.
+  \item \textbf{Outside data.} SVHN is the far-novelty set for every dataset; classes held out of training are the near-novelty set.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimentation protocol}
+\where{adds one bullet}
+\begin{itemize}
+  \item \textbf{Reading the comparison with the baselines.} The rule for calling the SOM better, worse or not clearly different is fixed before the results are seen: \tbd\ (primary measure, type of interval, smallest difference that matters, number of seeds, and how the many comparisons are handled).
+\end{itemize}
+
+\setcounter{subsection}{2}
+\subsection{Data tables}
+\subsubsection*{Phase 2: map structure and error concentration}
+\where{new table after Table~\ref{tab:baselines}}
+\renewcommand{\thetable}{A\arabic{table}}
+\begin{table}[H]
+\centering
+\caption{Error Detection for Every Model and Dataset}
+\label{tab:error_all}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{0.21\textwidth}|C{0.165\textwidth}|C{0.165\textwidth}|C{0.165\textwidth}|C{0.165\textwidth}|}
+\hline
+\textbf{Model and dataset} & \textbf{SOM cells} & \textbf{k-means cells} & \textbf{kNN impurity} & \textbf{Max-softmax} \\ \hline
+LeNet-5, MNIST & \tbd & \tbd & \tbd & \tbd \\ \hline
+LeNet-5, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd \\ \hline
+ResNet-18, CIFAR-10 & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, CIFAR-10 & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, MNIST & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent AUROC for telling the network's mistakes from its correct predictions, with 95\% intervals.\par}
+\end{table}
+
+\subsubsection*{Phase 3: novelty detection}
+\where{three new tables after Table~\ref{tab:near_fashion}}
+\begin{table}[H]
+\centering
+\caption{Far Novelty (SVHN) for Every Model and Dataset}
+\label{tab:far_all}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{0.21\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|}
+\hline
+\textbf{Model and dataset} & \textbf{SOM (QE)} & \textbf{Max-softmax} & \textbf{Energy} & \textbf{Maha\-lanobis} & \textbf{kNN} & \textbf{Mean length, own / SVHN} \\ \hline
+LeNet-5, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+LeNet-5, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ResNet-18, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent AUROC with 95\% intervals; the best method in each row is in bold. The last column gives the mean embedding length of the dataset's own validation images and of the SVHN images, because length alone can explain part of a detector's success. Number of seeds and type of interval: \tbd.\par}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Near Novelty (Unseen Classes) for Every Model and Dataset}
+\label{tab:near_all}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{0.21\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|C{0.11\textwidth}|}
+\hline
+\textbf{Model and dataset} & \textbf{SOM (QE)} & \textbf{Max-softmax} & \textbf{Energy} & \textbf{Maha\-lanobis} & \textbf{kNN} & \textbf{Length alone} \\ \hline
+LeNet-5, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+LeNet-5, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ResNet-18, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent Mean AUROC over independent class splits, with 95\% intervals. Number of splits and type of interval: \tbd.\par}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{SOM Minus Each Baseline}
+\label{tab:diff_all}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{0.21\textwidth}|C{0.132\textwidth}|C{0.132\textwidth}|C{0.132\textwidth}|C{0.132\textwidth}|C{0.132\textwidth}|}
+\hline
+\textbf{Model and dataset} & \textbf{Task} & \textbf{Minus max-softmax} & \textbf{Minus energy} & \textbf{Minus Maha\-lanobis} & \textbf{Minus kNN} \\ \hline
+LeNet-5, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+LeNet-5, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ResNet-18, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, CIFAR-10 & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, MNIST & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+ViT-Tiny, Fashion-MNIST & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent Paired AUROC differences with 95\% intervals, one row per task (far, near) for each model and dataset. A positive value means the SOM is better. Each cell is read as better, worse or no clear difference by the rule in Section~\ref{sec:results}.\par}
+\end{table}
+
+\begin{itemize}
+  \item \textbf{Where the SOM is better:} \tbd.
+  \item \textbf{Where it is not clearly different:} \tbd.
+  \item \textbf{Where a baseline is better:} \tbd.
+\end{itemize}
+
+\subsubsection*{What works, what does not, and what works best}
+\where{replaces the error-detection and novelty rows of Table~\ref{tab:whatworks}}
+\renewcommand{\thetable}{\Roman{table}}
+\setcounter{table}{16}
+\begin{table}[H]
+\centering
+\caption{What Works, What Does Not, and What Works Best}
+\label{tab:whatworks}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Task} & \textbf{SOM result (all models and datasets)} & \textbf{What works best} \\ \hline
+Error detection & \tbd & \tbd \\ \hline
+Far novelty (SVHN) & \tbd & \tbd \\ \hline
+Near novelty (unseen classes) & \tbd & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Graphs}
+\where{adds the error hotspot maps of the new models, next to Figs.~\ref{fig:errormap_mnist} and~\ref{fig:errormap_fashion}}
+These maps show what a single score cannot: where on the map the errors gather, and between which classes. \tbd\ (one map per new model and dataset).
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\subsection{The contribution of the SOM is the map, not the score}
+\where{updates the numbers and the claim for all models}
+\tbd
+
+\setcounter{subsection}{2}
+\subsection{What the SOM reveals beyond standard metrics}
+\where{adds what the hotspot maps of the new models show}
+\tbd
+
+\subsection{Where simpler methods perform better}
+\where{updates the bullets on error detection, far novelty and near novelty}
+\tbd
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\where{replaces the row ``Novelty detection'' of Table~\ref{tab:summary}}
+
+\begin{table}[H]
+\centering
+\caption{Project Objectives and Findings}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
+\hline
+\textbf{Objective} & \textbf{Result} \\ \hline
+Novelty detection & \tbd \\ \hline
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

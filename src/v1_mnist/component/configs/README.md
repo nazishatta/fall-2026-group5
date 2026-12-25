@@ -10,6 +10,10 @@ The configs below write their output paths **without** the model folder, for exa
 
 A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used exactly as written. Write new configs that way.
 
+## The model and its input
+
+`model:` in `base.yaml` names the network (`architecture`, one of the models in `component/models/`), its embedding layer and size, and whether it starts from pretrained weights. `model.input` is what the network sees: channels, image size, and the mean and standard deviation of the pixels (`null` keeps them in 0..1). `dataset.channels` and `dataset.image_size` are the form the images are kept in; if the two differ, each batch is changed just before the network's first layer.
+
 ## Folders
 
 | Folder | What is inside |
@@ -25,6 +29,7 @@ A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used ex
 | `autoencoder_standardized_diagnostic.yaml` | Phase 3 diagnostic: the autoencoder baseline on standardised embeddings. |
 | `base.yaml` | Shared settings read by every step: dataset and model facts, paths and the seed. |
 | `cnn_baseline.yaml` | Phase 1: data split and LeNet-5 training settings. |
+| `curriculum_order_exclusion.yaml` | Phase 4: curriculum learning, order and exclusion apart: the five arms and their comparisons. |
 | `error_detector_budget.yaml` | Phase 2: same-budget comparison of the error detectors (exploratory). |
 | `error_pattern_baselines.yaml` | Phase 2: SOM error cells against k-means cells, kNN impurity and max-softmax. |
 | `fair_budget_baselines.yaml` | Phase 3: the classical baselines re-run with the same training budget over seeds 42 to 46. |
@@ -33,6 +38,7 @@ A path that already names a model (`outputs/v1_mnist/<model>/p2_...`) is used ex
 | `held_out_class_novelty.yaml` | Phase 3: held-out-digit novelty test (6 known digits, 4 new, 5 splits). |
 | `historical_baseline_verification.yaml` | Phase 3: re-checks the early baseline results on validation data; old result files stay read-only. |
 | `historical_svhn_inspection.yaml` | Phase 3: reads the scores of the early five-method SVHN run for inspection. |
+| `hotspot_cross_fitting.yaml` | Phase 2: hotspot concentration with every validation image measured once, and its interval. |
 | `missed_svhn_figure.yaml` | Phase 3: figure of the SVHN images that QE misses. |
 | `novelty_after_retraining.yaml` | Phase 4: Phase 3's novelty scores on the retrained networks. |
 | `novelty_benchmark.yaml` | Phase 3: the classical novelty benchmark (Isolation Forest, One-Class SVM, autoencoder). |

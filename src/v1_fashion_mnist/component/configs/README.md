@@ -15,6 +15,7 @@ Each made from the MNIST config of the same name with only the dataset-specific 
 | `som_optuna.yaml` | Phase 2: Optuna tuning of every grid and its 5-seed confirmation |
 | `grid_comparison.yaml` | Phase 2: the pre-registered 10x10 / 15x15 / 20x20 grid comparison (MNIST's rules, unchanged) |
 | `error_pattern_baselines.yaml`, `error_detector_budget.yaml` | Phase 2: the SOM's error cells against other error detectors |
+| `hotspot_cross_fitting.yaml` | Phase 2: hotspot concentration with every validation image measured once, and its interval (MNIST's rules, unchanged) |
 | `feature_layer_ablation.yaml` | Phase 2: SOMs on fc1 and fc2, 5 SOM seeds |
 
 ## Phase 3
@@ -28,6 +29,7 @@ Each made from the MNIST config of the same name with only the dataset-specific 
 | Config | Step |
 |---|---|
 | `retraining.yaml` | Hard-image pools, the curriculum comparison and targeted augmentation. Its own values: the macro-F1 guard (empty until the validation summaries measure it), the Fashion-MNIST protocol and stamp files, the transform-check limit (2 percentage points; the train stage waits until the check has passed), and revision r3, in which MNIST's augmentation ranges are halved twice because they (and the once-halved r2 ranges) failed that check (rule in `docs/DEVIATIONS.md`) |
+| `curriculum_order_exclusion.yaml` | Curriculum learning, order and exclusion apart (MNIST's arms and rules, unchanged) |
 | `som_reanalysis.yaml` | New SOMs on the retrained networks: `augmented_som` against `standard` and `augmented_random` |
 | `som_reanalysis_msp_arm.yaml` | The secondary re-analysis with the max-softmax arm |
 | `novelty_after_retraining.yaml` | Phase 3's novelty scores (SVHN) on the retrained networks |

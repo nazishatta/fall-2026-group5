@@ -9,15 +9,14 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-
+from src.v1_mnist.component.models.interface import ModelSetup
+from src.v1_mnist.component.models.registry import model_setup
 from src.v1_mnist.component.p4_guided_retraining.hard_example_mining.settings import resolve_path
 from src.v1_mnist.component.utils.config import load_config
 from src.v1_mnist.component.utils.config_files import read_yaml
 from src.v1_mnist.component.utils.image_datasets import DatasetSpec, dataset_spec
 
 DEFAULT_CONFIG = "src/v1_mnist/component/configs/feature_layer_ablation.yaml"
-LAYER_DIMS = {"fc1": 120, "fc2": 84}   # LeNet-5 (lenet5.py)
-REFERENCE_LAYER = "fc2"                # the Phase 1 layer, checked against the frozen embeddings
 
 
 @dataclass(frozen=True)
@@ -62,9 +61,15 @@ class AblationSettings:
     batch_size: int
     device: str
     image_size: tuple[int, int]
-    fc2_tolerance: float
+    reference_tolerance: float
     confidence: float
+    model: ModelSetup
     dataset: DatasetSpec = DatasetSpec()   # dataset and network input size (Phase 1 config)
+
+    @property
+    def reference_layer(self) -> str:
+        """The Phase 1 embedding layer, checked against the frozen embeddings."""
+        return self.model.embedding_layer
 
     def folder(self, kind: str) -> Path:
         """Sub-folder of the run for one kind of output (embeddings, metrics, ...)."""
@@ -116,8 +121,11 @@ def load_ablation_settings(config_path: str | Path | None, repo_root: Path) -> A
         paths["phase3_provenance_config"])
 
     layers = tuple(str(x) for x in raw["layers"])
-    if set(layers) != set(LAYER_DIMS) or len(layers) != 2 or layers[1] != REFERENCE_LAYER:
-        raise ValueError(f"layers must be [fc1, fc2] (compared as fc1 - fc2), got {list(layers)}.")
+    model = model_setup(cnn)
+    known, reference = model.model.layer_dims, model.embedding_layer
+    if len(set(layers)) != 2 or len(layers) != 2 or not set(layers) <= set(known) or layers[1] != reference:
+        raise ValueError(f"layers must be another layer of {model.architecture} and then its embedding layer "
+                         f"{reference} (known: {', '.join(known)}), got {list(layers)}.")
     seeds = tuple(int(s) for s in raw["som_seeds"])
     if len(seeds) < 2 or len(set(seeds)) != len(seeds):
         raise ValueError("som_seeds needs at least 2 distinct seeds.")
@@ -153,6 +161,7 @@ def load_ablation_settings(config_path: str | Path | None, repo_root: Path) -> A
         batch_size=int(ext["batch_size"]),
         device=str(ext["device"]),
         image_size=(int(ext["image_size"][0]), int(ext["image_size"][1])),
-        fc2_tolerance=float(ext["fc2_tolerance"]),
+        reference_tolerance=float(ext[f"{reference}_tolerance"]),
         confidence=float(raw["statistics"]["confidence"]),
+        model=model,
     )

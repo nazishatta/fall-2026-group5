@@ -1,0 +1,223 @@
+% Update report: Phase 4: Curriculum Learning, Order and Exclusion Apart (Results on MNIST and Fashion-MNIST).
+% Numbers: outputs/<study>/lenet5/p4_guided_retraining/hard_example_mining/curriculum_order_exclusion_<SOM run ID>/
+% Holds only the sections of Final_Report/Final_report.tex that change, with the same headings and numbers.
+% Build: latexmk -pdf p4_curriculum.tex (BibTeX), or pdflatex, bibtex, pdflatex, pdflatex.
+
+\documentclass{scrartcl}
+\input{File_Setup.tex}
+\usepackage{graphicx}
+\usepackage{array, booktabs, tabularx, multirow}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{etoolbox}
+\captionsetup[figure]{name=Fig., labelsep=period, font=small, justification=justified, singlelinecheck=true}
+\captionsetup[table]{name=TABLE, labelsep=newline, font=small, labelfont=normalfont, textfont=sc, justification=centering, skip=4pt}
+\renewcommand{\thetable}{\Roman{table}}
+% room for Roman table numbers such as XVIII in the list of tables
+\DeclareTOCStyleEntry[numwidth=3.2em]{tocline}{table}
+\usetikzlibrary{arrows.meta, positioning}
+\definecolor{GWBlue}{RGB}{0,51,102}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\hypersetup{
+   colorlinks   = true,
+   urlcolor     = blue,
+   linkcolor    = blue,
+   citecolor    = red,
+   setpagesize  = false,
+   linktocpage  = true,
+}
+\graphicspath{ {fig/} }
+\setlist[itemize]{leftmargin=1.4em, itemsep=2pt}
+\setlist[enumerate]{leftmargin=1.6em, itemsep=2pt}
+\setlength{\emergencystretch}{3em}
+% algorithms in a smaller font, so that the boxes stay compact.
+% File_Setup.tex loads keystroke, which redefines \Return, so the algorithms write \textbf{return} instead.
+\AtBeginEnvironment{algorithmic}{\small}
+
+\renewenvironment{abstract}{
+    \centering
+    \textbf{Abstract}
+    \vspace{0.5cm}
+    \par\itshape\small
+    \begin{minipage}{0.9\linewidth}}{\end{minipage}
+    \noindent\ignorespaces
+}
+
+% ---- Only for this update report; do not copy to the final report ----
+% \where{...}: grey note saying where the text below goes in Final_Report/Final_report.tex
+\newcommand{\where}[1]{\par\medskip\noindent{\footnotesize\color{gray}\textsf{Final report: #1}}\par\nopagebreak\smallskip\nopagebreak}
+% \finallabel{label}{number}: number that a label has in the final report, for items not repeated here
+\makeatletter
+\newcommand{\finallabel}[2]{\AtBeginDocument{\@namedef{r@#1}{{#2}{}{}{Doc-Start}{}}}}
+\makeatother
+\finallabel{alg:retrain}{3}
+\finallabel{tab:p4extra}{XIV}
+\finallabel{tab:retraining}{XII}
+
+\begin{document}
+\begin{titlepage}
+	\centering
+	\includegraphics[width=0.45\textwidth]{GW_logo.pdf}\par
+	\vspace{0.8cm}
+	{\scshape\LARGE Data Science Program \par}
+	\vspace{0.5cm}
+	{\scshape\Large Capstone Report - Updated Results\par}
+	\vspace{0.8cm}
+	{\LARGE\bfseries Phase 4: Curriculum Learning, Order and Exclusion Apart\par}
+	\vspace{0.6cm}
+	{\large Results on MNIST and Fashion-MNIST\par}
+	\vspace{0.8cm}
+	{\Large\itshape Fyrooz Anika Khan\\ Nazish Atta\par}
+	\vspace{0.6cm}
+	{\large supervised by\par}
+	\vspace{0.15cm}
+	{\Large\itshape Dr. Amir Jafari\par}
+	{\large Associate Professor\par}
+
+	\vfill
+	\begin{abstract}
+	\where{Abstract, the sentence that starts ``A curriculum that never reaches the hardest 60\%''}
+	A curriculum that never reaches the hardest 60\% of the hard pool lowered accuracy on both datasets. An exploratory follow-up with the amount of training held fixed traces this mainly to the missing hard images: leaving them out raised the validation error by 0.51 points on MNIST and 2.30 points on Fashion-MNIST, whereas showing them later had no clear effect on MNIST and a small one (0.37 points) on Fashion-MNIST.
+	\end{abstract}
+	\vfill
+\end{titlepage}
+\tableofcontents
+\listoftables
+\newpage
+\noindent This report holds only the sections of the final report that these results change. Sections, tables and algorithms keep the numbers they have in the final report, and each grey note says what the text below it replaces or adds.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\setcounter{section}{2}
+\section{Related Work}\label{sec:related}
+
+\setcounter{subsection}{5}
+\subsection{Hard examples, curriculum learning and augmentation}
+\where{adds a second paragraph}
+Two studies ask when an order from easy to hard helps. Hacohen and Weinshall~\cite{hacohen2019power} separate a curriculum into a score that ranks the examples and a pace at which harder ones are let in; on CIFAR-10 and CIFAR-100 their networks learned faster and ended more accurate, and a random-order control did not. Wu et al.~\cite{wu2021curricula} trained thousands of orderings with the same number of steps and found that, on standard benchmarks, a random order did as well as an easy-to-hard one, while a curriculum helped when training was short or the labels were noisy. In both studies the training set grows over time, in most settings until it holds all the data. Our schedule stopped before that, so it changed which images were used as well as their order. We therefore test the two apart, with the amount of training held fixed.
+
+\section{Solution and Methodology}\label{sec:method}
+\setcounter{subsection}{4}
+\subsection{Phase 4: Guided Retraining}
+
+\subsubsection{Retraining algorithm}
+\where{adds two cases to the curriculum step of Algorithm~\ref{alg:retrain}}
+\begin{itemize}
+  \item \textbf{Order-only arm:} every epoch shows 49,000 images. An image of the pool is shown 0.4, 0.8, 1.2 and 1.6 times per epoch, on average, in the four blocks of 5 epochs; the other images fill the rest of the epoch. Every training image is shown exactly 20 times in total, as in normal training.
+  \item \textbf{Exclusion-only arm:} the hardest 60\% of the pool, which the curriculum never reaches, is left out of all epochs. The kept images are shown evenly, in random order, and fill every epoch to 49,000.
+\end{itemize}
+
+\subsubsection{Pools, augmentation and curriculum}
+\where{adds to the bullet ``Curriculum learning''}
+\begin{itemize}
+  \item \textbf{Curriculum learning, order and exclusion apart.} The curriculum differs from normal training in three ways: the order of the images; the images used, because it never reaches the hardest 60\% of the pool (2,530 images on MNIST and 11,998 on Fashion-MNIST); and the amount of training, because it shows 6\% (MNIST) and 31\% (Fashion-MNIST) fewer images over the 20 epochs. A further experiment changes one of the first two at a time and keeps the amount of training fixed. The order-only arm changes only when the hard images are shown, and the exclusion-only arm changes only which images are used. Each has a control that delays or leaves out random images instead, with the same number and class mix, redrawn for every seed. The pace of the order-only arm is the curriculum's own schedule (10, 20, 30 and 40\% of the pool), rescaled to an average of one view per epoch. This scaling is our own choice; we do not know of a study that uses it.
+\end{itemize}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Experimentation protocol}
+\where{adds to the bullets ``Uncertainty'', ``Fair comparisons'' and ``Exploratory analyses''}
+\begin{itemize}
+  \item \textbf{Uncertainty.} In the order-and-exclusion experiment the training seed is the unit: each comparison is a paired difference with a $t$-interval over 5 seeds. The two main comparisons, each new arm against normal training, use 97.5\% intervals (Bonferroni correction for two tests); the comparisons with the random controls use 95\% intervals and are secondary.
+  \item \textbf{Fair comparisons.} The new curriculum arms use the same recipe, seeds, validation images and number of training steps as normal training.
+  \item \textbf{Exploratory analyses.} The order-and-exclusion experiment is exploratory. Its arms, measures and decision rule were fixed before it was run, but the earlier curriculum results were known and the test split had been used. It is therefore measured on the validation images, after the last epoch, so that these images do not also choose the epoch.
+\end{itemize}
+
+\setcounter{subsection}{2}
+\subsection{Data tables}
+\subsubsection*{Phase 4: guided retraining}
+\where{new table after Table~\ref{tab:p4extra}; the later tables then move up by one number. The earlier curriculum results in Table~\ref{tab:retraining} stay as they are}
+\setcounter{table}{14}
+\begin{table}[H]
+\centering
+\caption{Curriculum Learning: Order and Exclusion Apart}
+\label{tab:curriculum_arms}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{|L{0.27\textwidth}|C{0.075\textwidth}|C{0.21\textwidth}|C{0.075\textwidth}|C{0.21\textwidth}|}
+\hline
+ & \multicolumn{2}{c|}{\textbf{MNIST}} & \multicolumn{2}{c|}{\textbf{Fashion-MNIST}} \\ \hline
+\textbf{Arm (mean of 5 seeds)} & \textbf{Error} & \textbf{Minus normal training} & \textbf{Error} & \textbf{Minus normal training} \\ \hline
+Normal training & 0.97\% & -- & 8.74\% & -- \\ \hline
+Order only & 0.98\% & $+0.02$ ($-0.07$, $+0.11$) & 9.11\% & $+0.37$ ($+0.08$, $+0.65$) \\ \hline
+Exclusion only & 1.47\% & $\mathbf{+0.51}$ ($+0.37$, $+0.64$) & 11.04\% & $\mathbf{+2.30}$ ($+1.81$, $+2.79$) \\ \hline
+Control: random images later & 0.98\% & $+0.01$ ($-0.06$, $+0.08$) & 9.09\% & $+0.35$ ($-0.10$, $+0.80$) \\ \hline
+Control: random images left out & 0.98\% & $+0.01$ ($-0.07$, $+0.09$) & 9.71\% & $+0.97$ ($+0.54$, $+1.40$) \\ \hline
+\multicolumn{5}{|l|}{\textbf{Hard images against random images}} \\ \hline
+Order only minus its control & & $+0.01$ ($-0.09$, $+0.11$) & & $+0.01$ ($-0.64$, $+0.66$) \\ \hline
+Exclusion only minus its control & & $\mathbf{+0.50}$ ($+0.35$, $+0.65$) & & $\mathbf{+1.33}$ ($+0.86$, $+1.80$) \\ \hline
+\end{tabular}
+
+\par\vspace{3pt}
+{\footnotesize\raggedright\noindent Exploratory. Error on the 10,500 validation images after the last epoch; differences in percentage points, positive means more errors. Paired $t$-intervals over 5 seeds: 97.5\% for the two main comparisons (order only and exclusion only minus normal training), 95\% for the others, which are secondary and not corrected for multiple testing. Every arm shows 980,000 images in training. By the same measure, the error of the earlier curriculum, which also trained on fewer images, was 0.53 (MNIST) and 3.23 (Fashion-MNIST) points above normal training.\par}
+\end{table}
+
+\where{adds to the bullet ``Curriculum learning degraded accuracy on both datasets''}
+\begin{itemize}
+  \item \textbf{Leaving the hardest images out raises the error on both datasets,} by 0.51 points on MNIST and 2.30 on Fashion-MNIST, in every seed (Table~\ref{tab:curriculum_arms}). It matters that these images are hard: leaving out as many random images of the same classes had no clear effect on MNIST and cost 0.97 points on Fashion-MNIST, clearly less than the hard ones. The loss is largest on the hotspot images (8.6 and 10.9 points), but it also appears outside them (0.37 and 1.94 points), so it is not limited to the SOM's own hotspots.
+  \item \textbf{The order matters little.} Showing the hard images later, with every image used equally often, had no clear effect on MNIST. On Fashion-MNIST it raised the error by 0.37 points. This is not specific to hard images: delaying random images gave a similar difference, although that comparison is imprecise ($+0.01$, $-0.64$ to $+0.66$).
+  \item \textbf{What this says about the earlier curriculum.} On MNIST, exclusion alone gives a loss about as large as the curriculum's. On Fashion-MNIST it gives most of it; the rest may come from the order and from the smaller amount of training, which was not tested on its own.
+\end{itemize}
+
+\subsubsection*{What works, what does not, and what works best}
+\where{replaces the row ``Curriculum learning'' of Table~\ref{tab:whatworks}}
+\setcounter{table}{16}
+\begin{table}[H]
+\centering
+\caption{What Works, What Does Not, and What Works Best}
+\label{tab:whatworks}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
+\hline
+\textbf{Task} & \textbf{SOM result (MNIST / Fashion-MNIST)} & \textbf{What works best} \\ \hline
+Curriculum learning & Does not work: accuracy lowered on both datasets, mainly because the hardest images are never used ($+0.51$ / $+2.30$ points of error, exploratory); a later start for them did not help & Plain training on all images \\ \hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\setcounter{subsection}{1}
+\subsection{Why the results look the way they do}
+\where{replaces the bullet ``Curriculum learning hurts''. The sentence above the list says that the explanations were not tested as causes; add ``except the last one''}
+\begin{itemize}
+  \item \emph{Curriculum learning hurts mainly because it leaves the hardest images out.} The schedule never trains on the hardest 60\% of the pool. With the amount of training held fixed, leaving out exactly these images raised the error on both datasets, more than leaving out random ones, whereas only delaying them changed little (Table~\ref{tab:curriculum_arms}). Many of these images lie in cells where classes overlap, so a network that never sees them has little to learn those borders from; this last step is an interpretation, not a test.
+\end{itemize}
+
+\setcounter{subsection}{5}
+\subsection{Limitations}
+\where{keeps the bullet on the pacing rule of the curriculum and adds one bullet}
+\begin{itemize}
+  \item The order-and-exclusion experiment is exploratory and uses validation images only. Its intervals cover the training seed, not another choice of images, SOM or pool, and with 5 seeds small effects can be missed: on MNIST an effect of the order below about 0.1 points cannot be ruled out. The learning rate falls after epoch 10, so images shown mostly late are also learned at a lower rate. The amount of training was held fixed, not tested.
+\end{itemize}
+
+\subsection{Recommendations}
+\where{adds after the first sentence}
+A curriculum should let in every image before training ends. In our experiments it had no advantage even when every image was used, so plain training on all images is the simpler choice for these networks and datasets.
+
+% ------------------------------------------------------------------------------------------------------------------------
+\section{Conclusion}\label{sec:conclusion}
+\where{replaces the row ``Guided retraining'' of Table~\ref{tab:summary}}
+
+\begin{table}[H]
+\centering
+\caption{Project Objectives and Findings}
+\label{tab:summary}
+\renewcommand{\arraystretch}{1.12}
+\footnotesize
+\begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
+\hline
+\textbf{Objective} & \textbf{Result} \\ \hline
+Guided retraining & SOM-guided augmentation reduced hotspot mistakes on MNIST (11.4\% to 7.8\%; suggestive at seed level) but not significantly on Fashion-MNIST; least-confident images work as well; curriculum learning hurt on both, mainly because it never uses the hardest images (exploratory). \\ \hline
+\end{tabular}
+\end{table}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

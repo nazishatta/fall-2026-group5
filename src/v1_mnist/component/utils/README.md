@@ -82,6 +82,8 @@ hotspots.py
 
 `config.py`, `dataset_info.py`, `figures.py`, `logging.py`, `som_data.py`, `som_io.py`, `som_text_style.py`, `som_types.py` and `stats.py` use nothing else in this folder.
 
+`cnn_retraining.py` and `retraining_settings.py` also use `component/models/` (the network named in the config), and `component/models/image_input.py` uses `image_datasets.py`.
+
 ## Keeping this file current
 
 When you add a script to a step folder, add a utils file, or start using a utils file from a new script, update the trees and the table above. They were made from the actual `import` lines in the code (2026-10-10).
@@ -92,13 +94,13 @@ One line per file, taken from the file's own description. The trees above show w
 
 | File | What it is |
 |---|---|
-| `cnn_retraining.py` | Train LeNet-5 from scratch with the Phase 1 recipe, on any list of images, without the test split. |
+| `cnn_retraining.py` | Train the config's network with the Phase 1 recipe, on any list of images, without the test split. |
 | `config.py` | Reads the YAML configs and builds the output folder paths. |
 | `dataset_info.py` | What the SOM code needs to know about the dataset and the CNN, read from the config. |
 | `figures.py` | Save every results figure the same way: one PDF, fonts embedded as TrueType. |
 | `file_hash.py` | SHA-256 fingerprints of files, used for provenance checks. |
 | `frozen_split.py` | Rebuild the project's frozen data split from the saved sample IDs, for the dataset named in the config (MNIST by default). |
-| `image_datasets.py` | The datasets the pipeline can load (MNIST, Fashion-MNIST, KMNIST, CIFAR-10), and the conversion of stored images to the channels and size the network expects (`dataset.channels`, `dataset.image_size`). To add a dataset, add one entry to `SOURCES`. |
+| `image_datasets.py` | The datasets the pipeline can load (MNIST, Fashion-MNIST, KMNIST, CIFAR-10), and the conversion of stored images to the channels and size in the config (`dataset.channels`, `dataset.image_size`). What the network needs on top of that is done in `component/models/`. To add a dataset, add one entry to `SOURCES`. |
 | `heatmaps.py` | Draws neuron-by-neuron heatmaps on the SOM grid. |
 | `hotspots.py` | The project's error-hotspot rule (Error Pattern Analysis). |
 | `image_transforms.py` | Label-preserving image changes for targeted augmentation (small affine moves only). |

@@ -37,18 +37,23 @@ def random_affine(rng: np.random.Generator, ranges: TransformRanges) -> np.ndarr
 
 
 def alter_image(image: np.ndarray, rng: np.random.Generator, ranges: TransformRanges) -> np.ndarray:
-    """One altered copy of a 2-D image (0..1), turned about the image centre."""
+    """One altered copy of an image (0..1; H x W, or C x H x W), turned about the image centre.
+
+    Every colour channel gets the same change.
+    """
     matrix, shift = random_affine(rng, ranges)
-    centre = (np.array(image.shape, dtype=float) - 1.0) / 2.0
+    centre = (np.array(image.shape[-2:], dtype=float) - 1.0) / 2.0
     offset = centre - matrix @ centre + shift
-    out = affine_transform(image, matrix, offset=offset, order=1, mode="constant", cval=0.0)
+    channels = [image] if image.ndim == 2 else list(image)
+    moved = [affine_transform(c, matrix, offset=offset, order=1, mode="constant", cval=0.0) for c in channels]
+    out = moved[0] if image.ndim == 2 else np.stack(moved)
     return np.clip(out, 0.0, 1.0).astype(np.float32)
 
 
 def make_copies(
     images: np.ndarray, copies: int, seed: int, ranges: TransformRanges
 ) -> np.ndarray:
-    """``copies`` altered versions of every image: shape (len(images) * copies, 28, 28).
+    """``copies`` altered versions of every image: shape (len(images) * copies, ...).
 
     Order: all images' first copy, then all images' second copy, and so on.
     """

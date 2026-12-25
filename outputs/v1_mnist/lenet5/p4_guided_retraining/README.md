@@ -6,7 +6,7 @@ Retraining the CNN using what the SOM showed, and checking the result with a new
 
 | Folder | What is inside |
 |---|---|
-| [`hard_example_mining/`](hard_example_mining/README.md) | The pools of hard training images, and the curriculum comparison |
+| [`hard_example_mining/`](hard_example_mining/README.md) | The pools of hard training images, the curriculum comparison, and curriculum learning with order and exclusion apart |
 | [`targeted_augmentation/`](targeted_augmentation/README.md) | Retraining with altered copies of the hard images |
 | [`som_reanalysis/`](som_reanalysis/README.md) | New SOMs on the retrained CNNs, old map against new |
 | [`novelty_after_retraining/`](novelty_after_retraining/README.md) | SVHN novelty scores on the retrained networks |
