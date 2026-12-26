@@ -78,7 +78,7 @@
 	\vfill
 	\begin{abstract}
 	\where{Abstract, the sentence that starts ``On clothing classes withheld from training''}
-	\tbd: the difference between the map's quantization error and the network's confidence on unseen classes, with its interval over independent class splits.
+	On held-out classes, mean QE AUROC is 0.8846 on MNIST and 0.6825 on Fashion-MNIST. The QE minus max-softmax differences are $-0.0754$ (95\% CI $[-0.0841,-0.0667]$) and $-0.0077$ (95\% CI $[-0.0202,0.0057]$), respectively. These paired bootstrap intervals are conditional on two fixed class-disjoint assignments and their fitted models.
 	\end{abstract}
 	\vfill
 \end{titlepage}
@@ -94,7 +94,7 @@
 \subsection{Phase 3: Novelty Detection}
 \where{replaces the bullet ``Near novelty''}
 \begin{itemize}
-  \item \textbf{Near novelty.} Because SVHN differs strongly from both datasets, it provides an easy test. For a harder test we follow the open-set protocol~\cite{neal2018open}: in each class split, a new LeNet-5 and a new $15\times15$ SOM are trained on some of the classes only, and the validation images of the remaining classes serve as novel data (Tables~\ref{tab:near_mnist} and~\ref{tab:near_fashion}). In the first version of this test the five splits shared classes and images, so they were not separate pieces of evidence. The new splits are independent: \tbd\ (how the classes and images are divided, the number of splits, and the seeds). The maximum softmax probability is a strong baseline in this setting~\cite{vaze2022openset}. The hypotheses are: \tbd. Each is tested with \tbd\ (type of interval) over the splits.
+  \item \textbf{Near novelty.} Because SVHN differs strongly from both datasets, it provides an easy test. For a harder test we follow the open-set protocol~\cite{neal2018open}: in each class split, a new LeNet-5 and a new $15\times15$ SOM are trained on some of the classes only, and the validation images of the remaining classes serve as novel data (Tables~\ref{tab:near_mnist} and~\ref{tab:near_fashion}). In the first version of this test the five splits shared classes and images, so they were not separate pieces of evidence. V6 uses two class-disjoint assignments per dataset: known classes $\{0,1,9\}$ with unknown classes $\{6,8\}$, and known classes $\{2,3,5\}$ with unknown classes $\{4,7\}$. The generation seed is 2026, the validation partition seed is 2027, and the CNN and SOM seeds are 42. Each assignment uses separate training, selection and evaluation samples, with a stratified 50/50 validation partition. Unknown classes are excluded from training and selection. The project test split is not used. The maximum softmax probability is a strong baseline in this setting~\cite{vaze2022openset}. The hypotheses are H1: QE detects unknown classes above chance in both assignments; H2: QE outperforms max-softmax; H3: QE is noninferior to max-softmax, energy and Mahalanobis distance within a margin of 0.01 AUROC; and H4: QE outperforms five-nearest-neighbour distance. H1 uses per-assignment AUROC intervals. H2--H4 use paired class-stratified bootstrap intervals for the mean AUROC differences across the two fixed assignments.
 \end{itemize}
 
 % ------------------------------------------------------------------------------------------------------------------------
@@ -103,8 +103,8 @@
 \subsection{Experimentation protocol}
 \where{changes the bullets ``Uncertainty'' and ``Exploratory analyses''}
 \begin{itemize}
-  \item \textbf{Uncertainty.} Near-novelty differences are reported with \tbd\ (type of interval) over \tbd\ independent class splits.
-  \item \textbf{Exploratory analyses.} The new near-novelty statistics are \tbd\ (exploratory or pre-specified, and why).
+  \item \textbf{Uncertainty.} Near-novelty differences are reported with two-sided 95\% percentile intervals from 2,000 paired class-stratified bootstrap resamples. Each replicate averages the differences from the two fixed class-disjoint assignments. These intervals quantify evaluation-sample uncertainty conditional on the assignments and fitted models, not variability across new assignments or training seeds.
+  \item \textbf{Exploratory analyses.} The V6 revision is exploratory because the earlier near-novelty results were already known. Its class assignments, settings, hypotheses and decision rules were nevertheless frozen before V6 execution. The project test split was not used.
 \end{itemize}
 
 \setcounter{subsection}{2}
@@ -121,16 +121,16 @@
 \begin{tabular}{|L{0.27\textwidth}|C{0.30\textwidth}|C{0.30\textwidth}|}
 \hline
 \textbf{Mean AUROC over the class splits} & \textbf{MNIST (held-out digits)} & \textbf{Fashion-MNIST (held-out classes)} \\ \hline
-SOM quantization error & \tbd & \tbd \\ \hline
-Maximum softmax probability & \tbd & \tbd \\ \hline
-Energy & \tbd & \tbd \\ \hline
-Mahalanobis distance & \tbd & \tbd \\ \hline
-Nearest-neighbour distance & \tbd & \tbd \\ \hline
-Embedding length alone & \tbd & \tbd \\ \hline
-QE minus max-softmax (H2) & \tbd & \tbd \\ \hline
-QE minus energy (H3) & \tbd & \tbd \\ \hline
-QE minus Mahalanobis (H3) & \tbd & \tbd \\ \hline
-QE minus nearest neighbour (H4) & \tbd & \tbd \\ \hline
+SOM quantization error & 0.8846 & 0.6825 \\ \hline
+Maximum softmax probability & 0.9600 & 0.6902 \\ \hline
+Energy & 0.9652 & 0.6813 \\ \hline
+Mahalanobis distance & 0.9599 & 0.6964 \\ \hline
+Nearest-neighbour distance & 0.9693 & 0.7324 \\ \hline
+Embedding length alone & 0.9184 & 0.6758 \\ \hline
+QE minus max-softmax (H2) & $-0.0754$ [$-0.0841$, $-0.0667$] & $-0.0077$ [$-0.0202$, $0.0057$] \\ \hline
+QE minus energy (H3) & $-0.0805$ [$-0.0893$, $-0.0716$] & $0.0012$ [$-0.0115$, $0.0146$] \\ \hline
+QE minus Mahalanobis (H3) & $-0.0753$ [$-0.0839$, $-0.0665$] & $-0.0138$ [$-0.0244$, $-0.0025$] \\ \hline
+QE minus nearest neighbour (H4) & $-0.0847$ [$-0.0924$, $-0.0772$] & $-0.0499$ [$-0.0585$, $-0.0408$] \\ \hline
 \end{tabular}
 \end{table}
 
@@ -144,8 +144,9 @@ QE minus nearest neighbour (H4) & \tbd & \tbd \\ \hline
 \begin{tabular}{|c|c|c|c|c|c|c|c|}
 \hline
 \textbf{Split} & \textbf{Unknown digits} & \textbf{QE} & \textbf{MSP} & \textbf{Energy} & \textbf{Maha.} & \textbf{kNN} & \textbf{Length} \\ \hline
-\tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
-\multicolumn{2}{|c|}{\textbf{Mean}} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+1 & 6, 8 & 0.8902 & 0.9480 & 0.9488 & 0.9764 & 0.9685 & 0.8954 \\ \hline
+2 & 4, 7 & 0.8790 & 0.9720 & 0.9816 & 0.9434 & 0.9701 & 0.9414 \\ \hline
+\multicolumn{2}{|c|}{\textbf{Mean}} & 0.8846 & 0.9600 & 0.9652 & 0.9599 & 0.9693 & 0.9184 \\ \hline
 \end{tabular}
 \end{table}
 
@@ -159,18 +160,19 @@ QE minus nearest neighbour (H4) & \tbd & \tbd \\ \hline
 \begin{tabular}{|c|L{0.20\textwidth}|c|c|c|c|c|c|}
 \hline
 \textbf{Split} & \textbf{Unknown classes} & \textbf{QE} & \textbf{MSP} & \textbf{Energy} & \textbf{Maha.} & \textbf{kNN} & \textbf{Length} \\ \hline
-\tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
-\multicolumn{2}{|c|}{\textbf{Mean}} & \tbd & \tbd & \tbd & \tbd & \tbd & \tbd \\ \hline
+1 & Shirt, Bag & 0.8713 & 0.9126 & 0.8973 & 0.8967 & 0.9233 & 0.8749 \\ \hline
+2 & Coat, Sneaker & 0.4938 & 0.4678 & 0.4654 & 0.4961 & 0.5414 & 0.4766 \\ \hline
+\multicolumn{2}{|c|}{\textbf{Mean}} & 0.6825 & 0.6902 & 0.6813 & 0.6964 & 0.7324 & 0.6758 \\ \hline
 \end{tabular}
 \end{table}
 
 \where{replaces the bullets and the closing paragraph after Table~\ref{tab:near_fashion}}
 \begin{itemize}
-  \item \textbf{H1 (the SOM detects the unseen classes):} \tbd.
-  \item \textbf{Effect of embedding length:} \tbd.
-  \item \textbf{H2 and H3:} \tbd.
-  \item \textbf{H4 (against the nearest-neighbour distance):} \tbd.
-  \item \textbf{Location of unseen classes on the map:} \tbd.
+  \item \textbf{H1 (the SOM detects the unseen classes):} Shown on MNIST and inconclusive on Fashion-MNIST. Both MNIST assignments satisfy the above-chance criterion. Fashion-MNIST QE AUROC falls from 0.8713 to 0.4938.
+  \item \textbf{Effect of embedding length:} Negative embedding norm achieves mean AUROC 0.9184 on MNIST and 0.6758 on Fashion-MNIST. QE and embedding length are negatively correlated in both assignments of each dataset; these associations do not establish causation.
+  \item \textbf{H2 and H3:} On MNIST, the opposite of H2 and all three H3 statements is shown. On Fashion-MNIST, H2 and all three H3 comparisons are inconclusive. Noninferiority is not established.
+  \item \textbf{H4 (against the nearest-neighbour distance):} The opposite is shown on both datasets. Five-nearest-neighbour distance achieves the highest mean AUROC, and both conditional QE-minus-kNN intervals exclude zero in the negative direction.
+  \item \textbf{Location of unseen classes on the map:} The numbers of cells covering 90\% of normal and novel observations are respectively 161/39 and 166/24 on MNIST, and 156/39 and 163/82 on Fashion-MNIST. Unequal sample counts and class composition limit interpretation.
 \end{itemize}
 
 \subsubsection*{What works, what does not, and what works best}
@@ -185,7 +187,7 @@ QE minus nearest neighbour (H4) & \tbd & \tbd \\ \hline
 \begin{tabular}{|L{0.20\textwidth}|L{0.42\textwidth}|L{0.28\textwidth}|}
 \hline
 \textbf{Task} & \textbf{SOM result (MNIST / Fashion-MNIST)} & \textbf{What works best} \\ \hline
-Near novelty (unseen classes) & \tbd & \tbd \\ \hline
+Near novelty (unseen classes) & Mean QE AUROC 0.8846 / 0.6825; H1 shown / inconclusive. & Five-nearest-neighbour distance (0.9693 / 0.7324). \\ \hline
 \end{tabular}
 \end{table}
 
@@ -194,29 +196,30 @@ Near novelty (unseen classes) & \tbd & \tbd \\ \hline
 
 \subsection{The contribution of the SOM is the map, not the score}
 \where{changes the sentence that starts ``The only setting in which a SOM score outperforms''}
-\tbd
+No near-novelty superiority of QE over network confidence is established under V6. The SOM provides a spatial diagnostic representation rather than superior scalar novelty detection.
 
 \subsection{Why the results look the way they do}
 \where{changes the bullet ``The SOM scores higher than confidence on unseen clothing classes'', only if the finding changes}
-\tbd
+Near-novelty performance depends on the withheld classes. Fashion-MNIST QE AUROC differs substantially between assignments despite high known-class accuracy. Class composition and embedding geometry are possible explanations, not established causes.
 
 \subsection{What the SOM reveals beyond standard metrics}
 \where{changes the bullet ``Unseen classes of a similar kind'', only if the finding changes}
-\tbd
+The map coverage counts describe the distribution of novel observations across SOM cells. They provide spatial information beyond AUROC but do not independently establish superior detection.
 
 \subsection{Where simpler methods perform better}
 \where{changes the bullet on near novelty, only if the finding changes}
-\tbd
+Five-nearest-neighbour distance achieves the highest mean near-novelty AUROC on both datasets. QE is inferior to all four principal baselines on MNIST. On Fashion-MNIST, QE is below Mahalanobis and nearest-neighbour distance, while differences against confidence and energy remain inconclusive.
 
 \setcounter{subsection}{5}
 \subsection{Limitations}
 \where{replaces the sentence that starts ``The near-novelty splits share images and classes''}
-\tbd
+The bootstrap intervals are conditional on two fixed class-disjoint assignments and their fitted models. Only four class indices are evaluated as unknown. Variability across new assignments and training seeds is unmeasured. Changed known and unknown class counts limit historical comparability. The revision is exploratory and the project test split is not used.
 
 % ------------------------------------------------------------------------------------------------------------------------
 \section{Conclusion}\label{sec:conclusion}
 \where{replaces the row ``Novelty detection'' of Table~\ref{tab:summary}, and the near-novelty wording in the paragraph below it}
 
+\setcounter{table}{17}
 \begin{table}[H]
 \centering
 \caption{Project Objectives and Findings}
@@ -226,9 +229,11 @@ Near novelty (unseen classes) & \tbd & \tbd \\ \hline
 \begin{tabular}{|L{0.30\textwidth}|L{0.62\textwidth}|}
 \hline
 \textbf{Objective} & \textbf{Result} \\ \hline
-Novelty detection & QE detects SVHN (0.981 and 0.789) but energy is better; on unseen classes: \tbd. \\ \hline
+Novelty detection & QE detects SVHN (0.981 and 0.789) but energy is better; on unseen classes: QE AUROC 0.8846 and 0.6825; nearest-neighbour distance performs better on both datasets. \\ \hline
 \end{tabular}
 \end{table}
+
+For near novelty, QE detects held-out classes above chance in both MNIST assignments, while the Fashion-MNIST finding is inconclusive. No superiority over network confidence is established for either dataset.
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}
