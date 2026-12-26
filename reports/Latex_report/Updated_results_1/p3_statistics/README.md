@@ -1,6 +1,6 @@
 # Phase 3: near-novelty statistics (`reports/Latex_report/Updated_results_1/p3_statistics/`)
 
-New statistics for near novelty (classes held out of training) on MNIST and Fashion-MNIST, with independent class splits. Values that are not measured yet are marked [TBD] in the report.
+Completed exploratory V6 near-novelty statistics for MNIST and Fashion-MNIST using two fixed class-disjoint assignments. Paired class-stratified bootstrap intervals are conditional on the assignments and fitted models. Historical far-novelty results remain unchanged. The project test split was not used.
 
 | Path | What it is |
 |---|---|
