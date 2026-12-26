@@ -1,9 +1,10 @@
 # Phase 3: Novelty Detection
 
-Phase 3 evaluates whether frozen MNIST-trained representations and
-Self-Organizing Map (SOM) distances can help identify unfamiliar images.
-The current external out-of-distribution (OOD) evaluation uses SVHN; Fashion-MNIST
-and KMNIST are deferred until the whole pipeline runs end to end on MNIST.
+Phase 3 evaluates whether CNN representations and Self-Organizing Map (SOM)
+distances can help identify unfamiliar images. Far novelty uses frozen Phase 1
+representations and SVHN as the external OOD dataset. Near novelty uses separately
+trained networks and maps. The V6 near-novelty revision has been completed on
+both MNIST and Fashion-MNIST.
 
 The held-out MNIST test split (the project's own 10,500-image split, not the official
 10,000-image MNIST test set) is not used in this evaluation. See `docs/DEVIATIONS.md`.
@@ -15,7 +16,7 @@ The held-out MNIST test split (the project's own 10,500-image split, not the off
 | QE novelty detection | [Preregistration](qe_novelty_detection/PREREGISTRATION_qe_novelty.md), [random-control reproduction](qe_novelty_detection/RANDOM_CONTROL_REPRODUCTION.md), [historical provenance audit](qe_novelty_detection/HISTORICAL_PROVENANCE_AUDIT.md) |
 | U-Matrix analysis | [U-Matrix reproduction](u_matrix_analysis/U_MATRIX_REPRODUCTION.md) |
 | Novelty benchmark | [Consolidated evidence](novelty_benchmark/CONSOLIDATED_EVIDENCE.md), [why Isolation Forest and the autoencoder look odd on SVHN](novelty_benchmark/BASELINE_SCORE_ANALYSIS.md), [SVHN baseline diagnostic](novelty_benchmark/SVHN_BASELINE_DIAGNOSTIC.md) |
-| Held-out-class novelty (near novelty: train on 6 digits, the other 4 are novel; Review #5) | [Protocol](held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL.md) |
+| Held-out-class novelty (V6: two class-disjoint assignments, each with 3 known and 2 unknown classes; Review #5, Issue #71) | [V6 protocol](held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md); [Historical protocol](held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL.md) |
 | Report | `reports/Latex_report/Final_Report/Final_report.tex` |
 
 ## Implementation and configuration
@@ -26,13 +27,25 @@ the proposal's Phase 3:
 - `qe_novelty_detection/`: BMU and quantization-error (QE) novelty scoring.
 - `u_matrix_analysis/`: SOM neighborhood distances and the SOM-grid figures.
 - `novelty_benchmark/`: comparison with the other novelty methods, and diagnostics.
-- `held_out_class_novelty/`: near novelty. A LeNet-5 and a SOM are trained on 6 digits and the other 4
-  digits are the novel images (5 class splits); runner
+- `held_out_class_novelty/`: near novelty. V6 trains a separate LeNet-5 and SOM for each of two class-disjoint
+  assignments, each with 3 known and 2 unknown classes; runner
   `component/pipeline/p3_novelty_detection/run_held_out_class_novelty.py`.
 
 Every step has one config in `src/v1_mnist/component/configs/`. A config's `run_id`
 names its results folder; a new or re-tuned run always gets a new `run_id`. The
 [component README](../../component/p3_novelty_detection/README.md) lists the scripts.
+
+## V6 statistical design and leakage control
+
+The two assignments use known classes [0,1,9] and [2,3,5], with unknown
+classes [6,8] and [4,7], respectively. Training, validation selection and
+validation evaluation samples are separate. Unknown classes are excluded
+from training and model selection. The project test split is not used.
+
+Paired class-stratified bootstrap intervals use 2,000 resamples and are
+conditional on the fixed assignments and fitted models. They do not measure
+uncertainty across new class assignments or training seeds. The revision is
+exploratory and the historical five-split results remain preserved.
 
 ## Which code wrote each result
 

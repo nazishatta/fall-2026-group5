@@ -1,0 +1,162 @@
+{
+  "known_classes": [
+    [
+      0,
+      1,
+      9
+    ],
+    [
+      2,
+      3,
+      5
+    ]
+  ],
+  "mnist_test_read": false,
+  "run_id": "held_out_class_novelty_balanced_lenet5_som15x15_nb11_ep250_s42_class_disjoint_v6",
+  "scores": {
+    "cells_holding_share": [
+      {
+        "normal": 161,
+        "novel": 39,
+        "share": 0.9
+      },
+      {
+        "normal": 166,
+        "novel": 24,
+        "share": 0.9
+      }
+    ],
+    "closed_set_accuracy_known": [
+      0.9975475168608215,
+      0.9980443285528031
+    ],
+    "competitive_rq4_splits": 0,
+    "energy": {
+      "mean": 0.9651650510970607,
+      "per_split": [
+        0.9487781719457876,
+        0.9815519302483339
+      ],
+      "std": 0.023174546740699367
+    },
+    "knn": {
+      "mean": 0.9693009907723859,
+      "per_split": [
+        0.9685489315714261,
+        0.9700530499733456
+      ],
+      "std": 0.0010635723217047883
+    },
+    "length": {
+      "mean": 0.9183976781856009,
+      "per_split": [
+        0.8954396457736415,
+        0.9413557105975602
+      ],
+      "std": 0.03246756080239396
+    },
+    "mahalanobis": {
+      "mean": 0.959896926838413,
+      "per_split": [
+        0.9763882891544419,
+        0.943405564522384
+      ],
+      "std": 0.023322308249336697
+    },
+    "msp": {
+      "mean": 0.9600291278339943,
+      "per_split": [
+        0.9480242958057289,
+        0.9720339598622596
+      ],
+      "std": 0.016977396268383776
+    },
+    "qe": {
+      "mean": 0.8846320668701635,
+      "per_split": [
+        0.8902227513139155,
+        0.8790413824264115
+      ],
+      "std": 0.00790642176330235
+    },
+    "qe_label_shuffle_mean": [
+      0.5001343497937576,
+      0.49956591172947346
+    ],
+    "qe_length_spearman": [
+      -0.45000390991971373,
+      -0.5293439528012489
+    ]
+  },
+  "statements": {
+    "H1_som_detects_held_out_digits": {
+      "split_verdicts": {
+        "1": "shown",
+        "2": "shown"
+      },
+      "splits_not_above_0_5": [],
+      "verdict": "shown"
+    },
+    "H2_som_better_than_max_softmax": {
+      "primary": true,
+      "verdict": "opposite shown"
+    },
+    "H3_som_not_worse_by_margin": {
+      "energy": "opposite shown",
+      "mahalanobis": "opposite shown",
+      "msp": "opposite shown"
+    },
+    "H4_map_adds_to_nearest_neighbour": {
+      "verdict": "opposite shown"
+    },
+    "margin": 0.01,
+    "qe_minus_score_over_splits": {
+      "energy": {
+        "interval": [
+          -0.08930040738432936,
+          -0.07156173067303781
+        ],
+        "mean_difference": -0.08053298422689725,
+        "splits": 2,
+        "std_difference": 0.03108096850400172
+      },
+      "knn": {
+        "interval": [
+          -0.09239750303887241,
+          -0.07715112673978554
+        ],
+        "mean_difference": -0.08466892390222236,
+        "splits": 2,
+        "std_difference": 0.008969994085007139
+      },
+      "mahalanobis": {
+        "interval": [
+          -0.08386362618823906,
+          -0.06654843821381475
+        ],
+        "mean_difference": -0.07526485996824944,
+        "splits": 2,
+        "std_difference": 0.015415886486034345
+      },
+      "msp": {
+        "interval": [
+          -0.08410561947729076,
+          -0.06667609792458307
+        ],
+        "mean_difference": -0.07539706096383075,
+        "splits": 2,
+        "std_difference": 0.024883818031686124
+      }
+    }
+  },
+  "unknown_digits": [
+    [
+      6,
+      8
+    ],
+    [
+      4,
+      7
+    ]
+  ]
+}

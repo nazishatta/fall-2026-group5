@@ -1,0 +1,5 @@
+outs:
+- md5: 2b13e5821d3da7498a86ff1405c82227
+  size: 355952
+  hash: md5
+  path: novel_features.npy

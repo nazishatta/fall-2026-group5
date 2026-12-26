@@ -451,3 +451,26 @@ same saved inputs under a new run ID; the original folders were not changed.
   read that run's `qe_summary.json` through it; the figure run has its own config.
 - The report copies are taken by hand from these runs' `pdf/` folders; each caption
   names its source run.
+
+### Phase 3 held-out-class evaluation revision (Issue #71)
+
+Recorded: 2026-12-22.
+
+Two class-disjoint splits: known [0,1,9], unknown [6,8]; known [2,3,5], unknown [4,7]. Generation seed 2026; partition seed 2027. Separate training, selection and evaluation samples. Paired class-stratified bootstrap intervals conditional on fixed classes and fitted models. Revised H1 decision rule. Reduced known-class counts limit historical comparability. Revision class_disjoint_v5. Original protocol and historical results preserved. Targeted tests: 25 passed, 1 skipped; Ruff clean before protocol reference update. Full verification and reruns pending. Results: [TBD].
+
+
+### Phase 3 class-disjoint V6 completion (Issue #71)
+
+Recorded: 2026-12-25.
+
+The original five overlapping class splits did not provide independent class-level observations for the across-split t-intervals. Issue #71 addresses this design limitation. The V6 protocol and configuration were finalized before the new execution (commit `6e31f6a`). The earlier V5 entry above is retained as historical documentation.
+
+V6 uses two class-disjoint assignments: known [0,1,9], unknown [6,8]; known [2,3,5], unknown [4,7]. Generation seed 2026, partition seed 2027, and training and SOM seed 42 were fixed before execution. Validation images were partitioned into separate selection and evaluation subsets. Unknown classes were excluded from training and model selection. The project test split was not used.
+
+Protocol: `p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md`.
+
+Completed run: `held_out_class_novelty_balanced_lenet5_som15x15_nb11_ep250_s42_class_disjoint_v6`.
+
+Mean AUROC across the two assignments: QE 0.8846, max-softmax 0.9600, energy 0.9652, Mahalanobis 0.9599, kNN 0.9693, and embedding length 0.9184. H1 was shown; H2, all three H3 comparisons, and H4 had opposite verdicts. The 95% paired class-stratified bootstrap intervals use 2,000 resamples and are conditional on the two fixed assignments and fitted models. They do not quantify uncertainty across new class assignments or training seeds. The reduced known-class count also limits direct comparison with historical results. This is an exploratory revision, not an independent confirmation of the earlier findings.
+
+The run and comparison stages were completed in Colab. The configuration and protocol SHA-256 fingerprints were verified against the saved input metadata. Small results and DVC pointers were committed locally, and the large artifacts were shared through Google Drive. The manifest entry and completion record were registered retrospectively, with that origin explicitly documented. Historical completed results were not overwritten. An incomplete, untracked V5 directory containing only a run log was preserved in a local backup outside the repository.

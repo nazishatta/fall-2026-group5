@@ -1,0 +1,5 @@
+outs:
+- md5: dbbe6d8c66ac6bc6b76e20f95499a8be
+  size: 529328
+  hash: md5
+  path: normal_features.npy

@@ -5,7 +5,7 @@ Protocol: docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELT
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -47,6 +47,7 @@ class HeldOutSettings:
     embeddings_dir: Path
     num_classes: int
     unknown_digits: tuple[tuple[int, ...], ...]
+    known_classes: tuple[tuple[int, ...], ...]
     train: TrainSettings
     training_seed: int
     device: str
@@ -63,7 +64,11 @@ class HeldOutSettings:
     null_iterations: int
     null_seed: int
     coverage_share: float
-    dataset: DatasetSpec = DatasetSpec()   # dataset and network input size (Phase 1 config)
+    partition_seed: int
+    model_selection_fraction: float
+    dataset: DatasetSpec = field(
+        default_factory=DatasetSpec
+    )  # dataset and network input size (Phase 1 config)
 
     @property
     def split_ids(self) -> tuple[int, ...]:
@@ -84,25 +89,34 @@ class HeldOutSettings:
         return self.output_dir / "metadata" / "inputs.json"
 
 
-def draw_splits(seed: int, num_classes: int, unknown: int, count: int) -> tuple[tuple[int, ...], ...]:
-    """The protocol's rule: draw ``unknown`` classes without replacement, sorted, until ``count`` distinct sets."""
-    rng = np.random.default_rng(seed)
-    out: list[tuple[int, ...]] = []
-    while len(out) < count:
-        draw = tuple(sorted(int(c) for c in rng.choice(num_classes, unknown, replace=False)))
-        if draw not in out:
-            out.append(draw)
-    return tuple(out)
+def draw_splits(
+    seed: int, num_classes: int, unknown: int, count: int
+) -> tuple[tuple[tuple[int, ...], tuple[int, ...]], ...]:
+    """Generate mutually exclusive known and unknown class groups."""
+    if count < 2 or num_classes % count:
+        raise ValueError("Invalid class partition count.")
+    size = num_classes // count
+    if not 0 < unknown <= size - 2:
+        raise ValueError("Invalid known and unknown class counts.")
+    groups = np.random.default_rng(seed).permutation(num_classes).reshape(count, size)
+    return tuple(
+        (tuple(sorted(map(int, g[:-unknown]))), tuple(sorted(map(int, g[-unknown:]))))
+        for g in groups
+    )
 
 
-def run_id_for(name: str, som: SomRecipe, revision: str) -> str:
+def run_id_for(name: str, som: SomRecipe, revision: str, model_name: str) -> str:
     """Run ID of the held-out-class test, built from the SOM recipe."""
-    base = (f"{name}_lenet5_som{som.grid_height}x{som.grid_width}_nb{som.init_neighborhood}"
-            f"_ep{som.epochs}_s{som.seed}")
+    base = (
+        f"{name}_{model_name}_som{som.grid_height}x{som.grid_width}_nb{som.init_neighborhood}"
+        f"_ep{som.epochs}_s{som.seed}"
+    )
     return base + (f"_{revision}" if revision else "")
 
 
-def load_held_out_settings(config_path: str | Path | None, repo_root: Path) -> HeldOutSettings:
+def load_held_out_settings(
+    config_path: str | Path | None, repo_root: Path
+) -> HeldOutSettings:
     """Read the configs and check the splits against the protocol's drawing rule."""
     cfg_path = resolve_path(repo_root, config_path or DEFAULT_CONFIG)
     raw = read_yaml(cfg_path)
@@ -113,16 +127,38 @@ def load_held_out_settings(config_path: str | Path | None, repo_root: Path) -> H
     num_classes = int(cnn.dataset.num_classes)
 
     sp = raw["splits"]
+    if sp["strategy"] != "class_disjoint":
+        raise ValueError("Unexpected split strategy.")
+    if not 0 < float(sp["model_selection_fraction"]) < 1:
+        raise ValueError("Invalid model selection fraction.")
     unknown = tuple(tuple(int(d) for d in s) for s in sp["unknown_digits"])
-    redrawn = draw_splits(int(sp["generation_seed"]), num_classes, int(sp["unknown_per_split"]), int(sp["count"]))
-    if unknown != redrawn:
-        raise ValueError(f"splits.unknown_digits differ from the protocol's draw: {redrawn}")
+    redrawn = draw_splits(
+        int(sp["generation_seed"]),
+        num_classes,
+        int(sp["unknown_per_split"]),
+        int(sp["count"]),
+    )
+    known = tuple(tuple(int(d) for d in group) for group in sp["known_classes"])
+    if tuple(zip(known, unknown, strict=True)) != redrawn:
+        raise ValueError(
+            f"splits.unknown_digits differ from the protocol's draw: {redrawn}"
+        )
 
     s = som_raw["som"]
-    som = SomRecipe(grid_height=int(s["grid_height"]), grid_width=int(s["grid_width"]),
-                    init_neighborhood=int(s["init_neighborhood"]), epochs=int(s["epochs"]),
-                    steps=int(s["steps"]), seed=int(s["random_seed"]))
-    run_id = run_id_for(str(raw["run"]["name"]), som, str(raw["run"].get("revision") or ""))
+    som = SomRecipe(
+        grid_height=int(s["grid_height"]),
+        grid_width=int(s["grid_width"]),
+        init_neighborhood=int(s["init_neighborhood"]),
+        epochs=int(s["epochs"]),
+        steps=int(s["steps"]),
+        seed=int(s["random_seed"]),
+    )
+    run_id = run_id_for(
+        str(raw["run"]["name"]),
+        som,
+        str(raw["run"].get("revision") or ""),
+        str(cnn.model.short_name),
+    )
     stats = raw["statistics"]
     return HeldOutSettings(
         config_path=cfg_path,
@@ -136,12 +172,18 @@ def load_held_out_settings(config_path: str | Path | None, repo_root: Path) -> H
         # Checked when the run starts (provenance hashes the split files), not here.
         embeddings_dir=resolve_path(repo_root, som_raw["paths"]["embeddings_dir"]),
         num_classes=num_classes,
+        partition_seed=int(sp["partition_seed"]),
+        model_selection_fraction=float(sp["model_selection_fraction"]),
         unknown_digits=unknown,
+        known_classes=known,
         train=TrainSettings(
-            epochs=int(cnn.training.epochs), lr=float(cnn.training.lr),
-            weight_decay=float(cnn.training.weight_decay), step_size=int(cnn.training.step_size),
-            gamma=float(cnn.training.gamma), batch_size=int(cnn.dataloader.batch_size),
-            num_classes=num_classes - int(sp["unknown_per_split"]),
+            epochs=int(cnn.training.epochs),
+            lr=float(cnn.training.lr),
+            weight_decay=float(cnn.training.weight_decay),
+            step_size=int(cnn.training.step_size),
+            gamma=float(cnn.training.gamma),
+            batch_size=int(cnn.dataloader.batch_size),
+            num_classes=len(known[0]),
             in_channels=int(getattr(cnn.dataset, "channels", 1)),
             image_size=int(getattr(cnn.dataset, "image_size", 28)),
         ),

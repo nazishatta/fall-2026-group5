@@ -1,0 +1,9 @@
+{
+  "step": "held_out_class_novelty",
+  "script": "src/v1_mnist/component/pipeline/p3_novelty_detection/run_held_out_class_novelty.py",
+  "config": "src/v1_fashion_mnist/component/configs/held_out_class_novelty.yaml",
+  "config_sha256": "2e3857635f081e0c92807c07ea1576afbe4f46ef12ff61bc3ca8cd82ec9eb8b5",
+  "role": "result",
+  "source": "Retrospective registration of completed standalone Colab run",
+  "recorded_utc": "2026-12-25T05:42:17Z"
+}

@@ -1,0 +1,5 @@
+outs:
+- md5: 74b21697e4df01068b1c272eb3e4103f
+  size: 182882
+  hash: md5
+  path: scores.npz

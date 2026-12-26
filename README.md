@@ -54,7 +54,7 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
   <tr>
     <td align="center" width="25%"><h2>98.2%</h2>class purity of the map on MNIST<br><sub>(89.3% on Fashion-MNIST; about 17% with shuffled labels)</sub></td>
     <td align="center" width="25%"><h2>11.1×</h2>their share of the errors held by 11 hotspot cells on MNIST<br><sub>(3.9× on Fashion-MNIST)</sub></td>
-    <td align="center" width="25%"><h2>+0.046</h2>AUROC over max-softmax for unseen clothing classes<br><sub>(Fashion-MNIST, quantization error)</sub></td>
+    <td align="center" width="25%"><h2>0.885 / 0.683</h2>near-novelty AUROC using quantization error<br><sub>(MNIST / Fashion-MNIST, class-disjoint V6)</sub></td>
     <td align="center" width="25%"><h2>11.4% → 7.8%</h2>MNIST hotspot test error after guided retraining<br><sub>(mean of five seeds)</sub></td>
   </tr>
 </table>
@@ -62,11 +62,13 @@ The same pipeline runs unchanged on **MNIST** and **Fashion-MNIST**.
 - 🗺️ **The map shows where the network fails.** Classes form clean, separate regions, and a small set of hotspot
   cells holds a large share of the mistakes. These hotspots point to the kinds of images the network confuses.
 - 🔍 **The map detects unfamiliar inputs.** Its quantization error separates SVHN house numbers from MNIST digits
-  with an AUROC of 0.981, and on unseen clothing classes it beats the network's own confidence.
+  with an AUROC of 0.981. In the class-disjoint V6 near-novelty evaluation, quantization error
+  is inferior to max-softmax on MNIST; the comparison is inconclusive on Fashion-MNIST.
 - 🔁 **The map can guide retraining.** Retraining on hotspot images cuts the MNIST hotspot error by about a third
   (mean of five seeds).
-- 📏 **Every claim is tested against strong baselines,** with success criteria fixed before the test set was used,
-  five seeds, confidence intervals and shuffled-label controls.
+- 📏 **Experiments use prespecified success criteria,** baseline comparisons, confidence intervals
+  and shuffled-label controls where applicable. The V6 near-novelty evaluation uses two
+  class-disjoint assignments with a fixed training seed rather than five retraining seeds.
 
 ## Pipeline
 
@@ -83,7 +85,7 @@ flowchart LR
     S --> V["Far novelty: SVHN on frozen CNN and SOM"]
     V --> VC["Compare QE and U-matrix with baselines"]
 
-    D -.-> N["Five held-out-class splits"]
+    D -.-> N["Two class-disjoint held-out-class splits"]
     N --> NC["Near novelty: new CNN and SOM per split"]
     NC --> NR["Score unseen classes and compare baselines"]
 
@@ -101,13 +103,21 @@ MNIST / Fashion-MNIST, and each SOM result is compared with the strongest standa
 | Task                                     | SOM result                                                                | Strongest baseline                        |
 | ---------------------------------------- | ------------------------------------------------------------------------- | ----------------------------------------- |
 | **Class structure and error location**   | Purity 98.2% / 89.3%; errors 11.1× / 3.9× their share in 11 hotspot cells | Unique to the map                         |
-| **Near novelty**, unseen classes (AUROC) | +0.046 over max-softmax on Fashion-MNIST; inconclusive on MNIST           | Nearest-neighbor distance (0.966 / 0.842) |
+| **Near novelty**, unseen classes (AUROC) | Quantization error 0.8846 / 0.6825 (class-disjoint V6)                    | Nearest-neighbor distance (0.9693 / 0.7324) |
 | **Far novelty**, SVHN (AUROC)            | Quantization error 0.981 / 0.789                                          | Energy score (0.9998 / 0.982)             |
 | **Guided retraining** (hotspot error)    | MNIST 11.4% → 7.8%; Fashion-MNIST 36.0% → 34.0% (not significant)         | Least-confident selection (similar)       |
 | **Error detection** (AUROC)              | 0.685 / 0.811 (k-means 0.693 / 0.812)                                     | Network confidence (0.981 / 0.906)        |
 | **Curriculum learning**                  | Lowers accuracy on both datasets                                          | Plain training                            |
 
-All results use five retraining seeds. Intervals, controls and the full discussion are in the
+The class-disjoint V6 near-novelty evaluation uses two non-overlapping class assignments, each with three known and two unknown classes, and a fixed training seed (42).
+It uses frozen training and validation partitions without accessing the project test set.
+Paired class-stratified bootstrap intervals use 2,000 resamples and quantify uncertainty conditional on the two assignments and fitted models, not across class assignments or retraining seeds.
+Quantization error is inferior to kNN on both datasets. Its comparison with max-softmax is inconclusive on Fashion-MNIST (mean difference -0.0077; 95% CI [-0.0202, 0.0057]).
+The V6 findings supersede the earlier overlapping five-split near-novelty evaluation; historical results are retained.
+
+The frozen V6 protocol is documented in the [class-disjoint held-out-class novelty protocol](src/v1_mnist/docs/p3_novelty_detection/held_out_class_novelty/HELD_OUT_CLASS_NOVELTY_PROTOCOL_CLASS_DISJOINT_V6.md).
+
+For the earlier results and their intervals, controls and discussion, see the
 [paper](research_paper/Latex/neurocomputing_paper.pdf) and the [final report](reports/Latex_report/Final_Report/Final_report.pdf).
 
 ## Quick start
@@ -154,6 +164,8 @@ sha256sum data/ood_svhn/test_32x32.mat   # cdce80dfb2a2c4c6160906d0bd7c68ec5a99d
 (about 8 GB for both datasets) are stored with DVC in the cloud, on Amazon S3. Git holds a small `.dvc` file for each
 of them, and the remote `group5-s3` (`s3://dats-capstone/shared/group5/dvc-cache`) is set in `.dvc/config`. Reading it
 needs AWS credentials with access to the `dats-capstone` bucket.
+
+The MNIST and Fashion-MNIST class-disjoint V6 near-novelty artifacts are tracked locally with DVC and shared through Google Drive in `PHASE3_CLASS_DISJOINT_V6_RESULTS`. Their S3 synchronization remains pending; `dvc pull` cannot be relied upon to retrieve these V6 artifacts until synchronization is completed.
 
 ```bash
 aws configure      # AWS access key with read access to the dats-capstone bucket
